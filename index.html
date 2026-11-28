@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#141320" />
+    <title>@papiarca — Personal Page</title>
+
+    <!-- Tipografías limpias + serif cursiva editorial para la frase -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="stylesheet" href="styles.css" />
+    <script src="config.js" defer></script>
+    <script src="script.js" defer></script>
+  </head>
+  <body>
+    <!-- Fondo atmosférico en capas -->
+    <div class="backdrop" aria-hidden="true">
+      <div class="backdrop-image" id="backdropImage"></div>
+      <video
+        class="backdrop-video"
+        id="backdropVideo"
+        autoplay
+        muted
+        loop
+        playsinline
+        preload="auto"
+        poster="assets/bg-twilight.svg"
+      ></video>
+      <div class="backdrop-gradient"></div>
+      <canvas class="particles-canvas" id="particlesCanvas"></canvas>
+      <div class="backdrop-vignette"></div>
+    </div>
+
+    <!-- Contenedor principal centrado -->
+    <main class="stage">
+      <section class="profile-card" id="profileCard" aria-label="Tarjeta de perfil personal">
+        <!-- Brillo reactivo sutil al cursor -->
+        <div class="card-glow" id="cardGlow" aria-hidden="true"></div>
+
+        <!-- Vista principal del perfil -->
+        <div class="card-view card-view--main" id="mainView">
+          <header class="profile-header">
+            <div class="avatar-wrap">
+              <div class="avatar-ring" aria-hidden="true"></div>
+              <img
+                src="assets/avatar.jpg"
+                alt="Avatar de @papiarca"
+                class="avatar-img"
+                id="avatarImg"
+              />
+            </div>
+
+            <div class="identity-row">
+              <span
+                class="status-dot"
+                id="statusDot"
+                title="Online"
+                aria-label="Estado en línea"
+              ></span>
+              <h1 class="handle" id="profileHandle">@papiarca</h1>
+              <span
+                class="verified-badge"
+                id="verifiedBadge"
+                title="Verificado"
+                aria-label="Perfil verificado"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    fill="currentColor"
+                    d="M12 2.25l2.36 1.98 3.04-.46.98 2.91 2.72 1.44-.56 3.02 1.44 2.72-2.06 2.3-.18 3.07-2.96.81-1.66 2.59-3.05-.34-2.61 1.63-2.61-1.63-3.05.34-1.66-2.59-2.96-.81-.18-3.07-2.06-2.3 1.44-2.72-.56-3.02 2.72-1.44.98-2.91 3.04.46L12 2.25zm-1.15 12.6l5.15-5.15-1.15-1.15-4 4-1.85-1.85-1.15 1.15 3 3z"
+                  />
+                </svg>
+              </span>
+              <span class="deco-badge" id="decoBadge" aria-hidden="true">✦</span>
+            </div>
+
+            <p class="quote" id="profileQuote">you made me who i am today.</p>
+          </header>
+
+          <!-- Lista de botones / enlaces -->
+          <nav class="links-list" id="linksList" aria-label="Enlaces sociales"></nav>
+
+          <!-- Reproductor musical integrado -->
+          <div class="player-card" aria-label="Reproductor de música">
+            <div class="player-top">
+              <div class="cover-wrap" id="coverWrap">
+                <img
+                  src="assets/cover-moonlight.svg"
+                  alt="Portada de la canción"
+                  class="cover-img"
+                  id="trackCover"
+                />
+              </div>
+
+              <div class="track-meta">
+                <div class="now-playing-row">
+                  <span class="now-playing-label">NOW PLAYING</span>
+                  <span class="eq-bars" id="eqBars" aria-hidden="true">
+                    <span></span><span></span><span></span>
+                  </span>
+                </div>
+                <div class="track-title" id="trackTitle">Piano Sonata No. 14 in C Sharp Minor Op. 27 No 2. "Moonlight Sonata"</div>
+                <div class="track-artist" id="trackArtist">Ludwig van Beethoven, Jaromír Klepáč</div>
+              </div>
+            </div>
+
+            <div class="player-controls">
+              <button
+                type="button"
+                class="play-btn"
+                id="playBtn"
+                aria-label="Reproducir o pausar"
+              >
+                <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true">
+                  <path fill="currentColor" d="M8 5.14v14l11-7-11-7z" />
+                </svg>
+                <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true">
+                  <path fill="currentColor" d="M6 5h4v14H6zm8 0h4v14h-4z" />
+                </svg>
+              </button>
+
+              <div class="progress-area">
+                <input
+                  type="range"
+                  class="progress-slider"
+                  id="progressSlider"
+                  min="0"
+                  max="100"
+                  value="28"
+                  aria-label="Progreso de la canción"
+                />
+                <div class="time-row">
+                  <span id="currentTime">0:44</span>
+                  <span id="totalTime">2:38</span>
+                </div>
+              </div>
+
+              <div class="volume-control" aria-label="Control de volumen">
+                <button
+                  type="button"
+                  class="mute-btn"
+                  id="muteBtn"
+                  aria-label="Silenciar o activar sonido"
+                  title="Silenciar / Activar sonido"
+                >
+                  <svg class="icon-vol-on" viewBox="0 0 24 24" aria-hidden="true">
+                    <path
+                      fill="currentColor"
+                      d="M11 5L6 9H2v6h4l5 4V5zm4.54 2.46l-1.41 1.41A4.98 4.98 0 0115.5 12c0 1.24-.45 2.38-1.37 3.13l1.41 1.41A6.97 6.97 0 0017.5 12c0-1.79-.67-3.42-1.96-4.54z"
+                    />
+                  </svg>
+                  <svg class="icon-vol-off" viewBox="0 0 24 24" aria-hidden="true">
+                    <path
+                      fill="currentColor"
+                      d="M11 5L6 9H2v6h4l5 4V5zm9.71 4.29L19.29 7.88 16.5 10.67l-2.79-2.79-1.41 1.41L15.09 12l-2.79 2.79 1.41 1.41 2.79-2.79 2.79 2.79 1.41-1.41L17.91 12l2.8-2.71z"
+                    />
+                  </svg>
+                </button>
+                <input
+                  type="range"
+                  class="volume-slider"
+                  id="volumeSlider"
+                  min="0"
+                  max="100"
+                  value="65"
+                  aria-label="Nivel de volumen"
+                  title="Volumen: 65%"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Vista secundaria: About Me (se despliega suavemente dentro de la misma tarjeta) -->
+        <div class="card-view card-view--about" id="aboutView" aria-hidden="true">
+          <div class="about-header">
+            <button
+              type="button"
+              class="back-btn"
+              id="closeAboutBtn"
+              aria-label="Volver al perfil"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  fill="currentColor"
+                  d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"
+                />
+              </svg>
+              <span>Volver</span>
+            </button>
+            <span class="about-pill" id="aboutLocation">Spain</span>
+          </div>
+
+          <div class="about-body">
+            <h2 class="about-title" id="aboutTitle">About Me</h2>
+            <div class="about-divider"></div>
+            <p class="about-bio" id="aboutBio"></p>
+
+            <div class="about-sections" id="aboutSections"></div>
+          </div>
+
+          <div class="about-footer">
+            <span class="about-mini-handle" id="aboutMiniHandle">@papiarca</span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Notificación flotante (toast) al copiar Discord -->
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <!-- Audio oculto por si se añade un MP3 en config.js -->
+    <audio id="audioEl" preload="metadata"></audio>
+  </body>
+</html>

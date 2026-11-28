@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="72%">
+      <stop offset="0%" stop-color="#1e2233" />
+      <stop offset="55%" stop-color="#0d0f18" />
+      <stop offset="100%" stop-color="#05060a" />
+    </radialGradient>
+
+    <radialGradient id="corona" cx="50%" cy="50%" r="48%">
+      <stop offset="28%" stop-color="#ffffff" stop-opacity="0.95" />
+      <stop offset="44%" stop-color="#cfd8ff" stop-opacity="0.38" />
+      <stop offset="68%" stop-color="#7c8bb8" stop-opacity="0.12" />
+      <stop offset="100%" stop-color="#05060a" stop-opacity="0" />
+    </radialGradient>
+
+    <filter id="blurGlow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="12" />
+    </filter>
+  </defs>
+
+  <rect width="400" height="400" fill="url(#bg)" />
+
+  <!-- Rayos suaves de eclipse lunar -->
+  <g opacity="0.24" filter="url(#blurGlow)" stroke="#e2e8ff" stroke-linecap="round">
+    <line x1="200" y1="200" x2="70" y2="95" stroke-width="10" />
+    <line x1="200" y1="200" x2="335" y2="105" stroke-width="8" />
+    <line x1="200" y1="200" x2="80" y2="305" stroke-width="9" />
+    <line x1="200" y1="200" x2="325" y2="310" stroke-width="11" />
+    <line x1="200" y1="200" x2="200" y2="45" stroke-width="7" />
+    <line x1="200" y1="200" x2="200" y2="355" stroke-width="7" />
+  </g>
+
+  <circle cx="200" cy="200" r="140" fill="url(#corona)" />
+  <circle cx="200" cy="200" r="66" fill="#eef2ff" opacity="0.22" filter="url(#blurGlow)" />
+
+  <!-- Disco lunar oscuro -->
+  <circle cx="200" cy="200" r="56" fill="#06070c" stroke="rgba(235,242,255,0.6)" stroke-width="2" />
+
+  <!-- Pequeño sello dorado superior derecho como en la portada -->
+  <circle cx="352" cy="48" r="14" fill="#d4af37" opacity="0.72" />
+  <circle cx="352" cy="48" r="9" fill="none" stroke="#fff3c4" stroke-width="1.2" opacity="0.85" />
+</svg>
