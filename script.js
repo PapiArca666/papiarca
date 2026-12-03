@@ -30,6 +30,8 @@
   };
 
   // Referencias DOM
+  const entryGate = document.getElementById("entryGate");
+  const mainStage = document.getElementById("mainStage");
   const backdropImage = document.getElementById("backdropImage");
   const backdropVideo = document.getElementById("backdropVideo");
   const profileCard = document.getElementById("profileCard");
@@ -102,7 +104,14 @@
       aboutMiniHandle.textContent = p.handle;
       avatarImg.alt = `Avatar de ${p.handle}`;
     }
-    if (p.quote) profileQuote.textContent = p.quote;
+    if (p.quote) {
+      if (prefersReducedMotion || !entryGate) {
+        profileQuote.textContent = p.quote;
+      } else {
+        profileQuote.textContent = "";
+        profileQuote.setAttribute("aria-label", p.quote);
+      }
+    }
 
     if (!p.statusActive) {
       statusDot.classList.add("is-hidden");
@@ -205,6 +214,7 @@
     linksList.innerHTML = "";
     links.forEach((item) => {
       const iconHtml = ICONS[item.icon] || ICONS.link;
+      let el = null;
 
       if (item.type === "link") {
         const a = document.createElement("a");
@@ -216,49 +226,57 @@
           <span class="link-btn__content">${iconHtml}<span>${escapeHtml(item.label)}</span></span>
           <span class="link-btn__trail">${ICONS.arrow}</span>
         `;
-        linksList.appendChild(a);
-        return;
+        el = a;
+      } else {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "link-btn";
+
+        if (item.type === "copy") {
+          btn.innerHTML = `
+            <span class="link-btn__content">${iconHtml}<span>${escapeHtml(item.label)}</span></span>
+            <span class="link-btn__trail">${ICONS.copy}</span>
+          `;
+          btn.addEventListener("click", async () => {
+            const textToCopy = item.copyValue || item.label;
+            try {
+              await navigator.clipboard.writeText(textToCopy);
+            } catch {
+              const tmp = document.createElement("textarea");
+              tmp.value = textToCopy;
+              document.body.appendChild(tmp);
+              tmp.select();
+              document.execCommand("copy");
+              document.body.removeChild(tmp);
+            }
+            const trail = btn.querySelector(".link-btn__trail");
+            btn.classList.add("is-copied");
+            trail.innerHTML = ICONS.check;
+            showToast(item.toastMessage || `Copiado: ${textToCopy}`);
+            setTimeout(() => {
+              btn.classList.remove("is-copied");
+              trail.innerHTML = ICONS.copy;
+            }, 1800);
+          });
+        } else if (item.type === "about") {
+          btn.innerHTML = `
+            <span class="link-btn__content">${iconHtml}<span>${escapeHtml(item.label)}</span></span>
+            <span class="link-btn__trail">${ICONS.chevron}</span>
+          `;
+          btn.addEventListener("click", () => toggleAbout(true));
+        }
+
+        el = btn;
       }
 
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "link-btn";
-
-      if (item.type === "copy") {
-        btn.innerHTML = `
-          <span class="link-btn__content">${iconHtml}<span>${escapeHtml(item.label)}</span></span>
-          <span class="link-btn__trail">${ICONS.copy}</span>
-        `;
-        btn.addEventListener("click", async () => {
-          const textToCopy = item.copyValue || item.label;
-          try {
-            await navigator.clipboard.writeText(textToCopy);
-          } catch {
-            const tmp = document.createElement("textarea");
-            tmp.value = textToCopy;
-            document.body.appendChild(tmp);
-            tmp.select();
-            document.execCommand("copy");
-            document.body.removeChild(tmp);
-          }
-          const trail = btn.querySelector(".link-btn__trail");
-          btn.classList.add("is-copied");
-          trail.innerHTML = ICONS.check;
-          showToast(item.toastMessage || `Copiado: ${textToCopy}`);
-          setTimeout(() => {
-            btn.classList.remove("is-copied");
-            trail.innerHTML = ICONS.copy;
-          }, 1800);
+      if (el) {
+        el.addEventListener("mousemove", (e) => {
+          const rect = el.getBoundingClientRect();
+          el.style.setProperty("--bx", `${e.clientX - rect.left}px`);
+          el.style.setProperty("--by", `${e.clientY - rect.top}px`);
         });
-      } else if (item.type === "about") {
-        btn.innerHTML = `
-          <span class="link-btn__content">${iconHtml}<span>${escapeHtml(item.label)}</span></span>
-          <span class="link-btn__trail">${ICONS.chevron}</span>
-        `;
-        btn.addEventListener("click", () => toggleAbout(true));
+        linksList.appendChild(el);
       }
-
-      linksList.appendChild(btn);
     });
   }
 
@@ -297,12 +315,14 @@
   let isMuted = false;
   let volume = 0.65;
   let lastNonZeroVolume = 0.65;
-  let simTime = Math.round(fallbackDuration * 0.28);
+  let simTime = 0;
   let simTimer = null;
 
-  // Sintetizador felt-piano de Moonlight Sonata (Op. 27 No. 2) si no hay MP3 cargado
+  // Sintetizador acústico de piano (Moonlight Sonata Op. 27 No. 2) si no hay MP3 cargado
   let audioCtx = null;
   let ambientGain = null;
+  let convolverNode = null;
+  let noiseBuffer = null;
   let noteTimer = null;
   let stepIndex = 0;
 
@@ -319,40 +339,138 @@
     { bass: ["B1", "B2"], arp: ["Gs3", "Cs4", "E4", "Gs3", "Cs4", "E4", "Gs3", "Cs4", "E4", "Gs3", "Cs4", "E4"], mel: {} },
     { bass: ["A1", "A2"], bassMid: ["Fs1", "Fs2"], arp: ["A3", "Cs4", "E4", "A3", "Cs4", "E4", "A3", "D4", "Fs4", "A3", "D4", "Fs4"], mel: {} },
     { bass: ["Gs1", "Gs2"], arp: ["Gs3", "C4", "Fs4", "Gs3", "Cs4", "E4", "Gs3", "Cs4", "Ds4", "Fs3", "C4", "Ds4"], mel: {} },
-    { bass: ["Cs2", "Cs3"], arp: ["E3", "Gs3", "Cs4", "E3", "Gs3", "Cs4", "Gs3", "Cs4", "E4", "Gs3", "Cs4", "E4"], mel: { 9: ["Gs4", 1.1], 11: ["Gs4", 0.5] } },
-    { bass: ["C2", "C3"], arp: ["Gs3", "Ds4", "Fs4", "Gs3", "Ds4", "Fs4", "Gs3", "Ds4", "Fs4", "Gs3", "Ds4", "Fs4"], mel: { 0: ["Gs4", 2.4], 9: ["Gs4", 1.1], 11: ["Gs4", 0.5] } },
-    { bass: ["Cs2", "Cs3"], bassMid: ["Fs1", "Fs2"], arp: ["Gs3", "Cs4", "E4", "Gs3", "Cs4", "E4", "A3", "Cs4", "Fs4", "A3", "Cs4", "Fs4"], mel: { 0: ["A4", 2.2], 6: ["A4", 2.2] } },
-    { bass: ["B1", "B2"], arp: ["Gs3", "B3", "E4", "Gs3", "B3", "E4", "Gs3", "B3", "Ds4", "Gs3", "B3", "Ds4"], mel: { 0: ["Gs4", 3.2], 9: ["Fs4", 1.3] } },
+    { bass: ["Cs2", "Cs3"], arp: ["E3", "Gs3", "Cs4", "E3", "Gs3", "Cs4", "Gs3", "Cs4", "E4", "Gs3", "Cs4", "E4"], mel: { 9: ["Gs4", 1.25], 11: ["Gs4", 0.65] } },
+    { bass: ["C2", "C3"], arp: ["Gs3", "Ds4", "Fs4", "Gs3", "Ds4", "Fs4", "Gs3", "Ds4", "Fs4", "Gs3", "Ds4", "Fs4"], mel: { 0: ["Gs4", 2.6], 9: ["Gs4", 1.25], 11: ["Gs4", 0.65] } },
+    { bass: ["Cs2", "Cs3"], bassMid: ["Fs1", "Fs2"], arp: ["Gs3", "Cs4", "E4", "Gs3", "Cs4", "E4", "A3", "Cs4", "Fs4", "A3", "Cs4", "Fs4"], mel: { 0: ["A4", 2.4], 6: ["A4", 2.4] } },
+    { bass: ["B1", "B2"], arp: ["Gs3", "B3", "E4", "Gs3", "B3", "E4", "Gs3", "B3", "Ds4", "Gs3", "B3", "Ds4"], mel: { 0: ["Gs4", 3.4], 9: ["Fs4", 1.5] } },
   ];
 
-  function playPianoNote(freq, durationSec, peakGain) {
+  // Impulso de sala de madera cálida (reverb estéreo real sin ecos metálicos)
+  function createPianoImpulse(ctx, seconds) {
+    const rate = ctx.sampleRate;
+    const len = Math.floor(rate * seconds);
+    const buffer = ctx.createBuffer(2, len, rate);
+
+    for (let ch = 0; ch < 2; ch += 1) {
+      const data = buffer.getChannelData(ch);
+      let lp = 0;
+      for (let i = 0; i < len; i += 1) {
+        const t = i / len;
+        const env = Math.pow(1 - t, 2.9);
+        const white = Math.random() * 2 - 1;
+        // Filtro pasa-bajos progresivo para simular absorción natural de sala
+        lp = lp * 0.72 + white * 0.28;
+        data[i] = lp * env;
+      }
+    }
+    return buffer;
+  }
+
+  function createNoiseBuffer(ctx) {
+    const len = Math.floor(ctx.sampleRate * 0.03);
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < len; i += 1) {
+      data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2);
+    }
+    return buf;
+  }
+
+  function playPianoNote(freq, durationSec, peakGain, isAccent) {
     if (!audioCtx || !ambientGain || !freq) return;
     const now = audioCtx.currentTime;
-    const osc1 = audioCtx.createOscillator();
-    const osc2 = audioCtx.createOscillator();
-    const env = audioCtx.createGain();
+    const velocity = peakGain * (0.95 + Math.random() * 0.1);
 
-    osc1.type = "triangle";
-    osc1.frequency.setValueAtTime(freq, now);
-    osc2.type = "sine";
-    osc2.frequency.setValueAtTime(freq * 2, now);
+    const noteBus = audioCtx.createGain();
 
-    const harmGain = audioCtx.createGain();
-    harmGain.gain.setValueAtTime(0.18, now);
+    // Filtro dinámico tipo macillo de fieltro: abre brevemente al golpear y se vuelve cálido enseguida
+    const feltFilter = audioCtx.createBiquadFilter();
+    feltFilter.type = "lowpass";
+    const openCutoff = isAccent
+      ? Math.min(3200, freq * 5.2)
+      : Math.min(1850, freq * 3.1);
+    const warmCutoff = isAccent
+      ? Math.min(1550, Math.max(420, freq * 2.4))
+      : Math.min(980, Math.max(320, freq * 1.7));
 
-    env.gain.setValueAtTime(0.0001, now);
-    env.gain.linearRampToValueAtTime(peakGain, now + 0.025);
-    env.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
+    feltFilter.frequency.setValueAtTime(openCutoff, now);
+    feltFilter.frequency.exponentialRampToValueAtTime(warmCutoff, now + Math.min(0.45, durationSec * 0.35));
+    feltFilter.Q.value = 0.55;
 
-    osc1.connect(env);
-    osc2.connect(harmGain);
-    harmGain.connect(env);
-    env.connect(ambientGain);
+    noteBus.connect(feltFilter);
+    feltFilter.connect(ambientGain);
 
-    osc1.start(now);
-    osc2.start(now);
-    osc1.stop(now + durationSec + 0.05);
-    osc2.stop(now + durationSec + 0.05);
+    // Envolvente de cuerda real: ataque suave en notas flojas, caída natural en dos tiempos
+    const attack = isAccent ? 0.008 : 0.014;
+    const inharmonicity = freq < 140 ? 0.00022 : 0.00009;
+    const partials = isAccent
+      ? [
+          { mult: 1, gain: 1.0, decayRatio: 1.0 },
+          { mult: 2, gain: 0.36, decayRatio: 0.52 },
+          { mult: 3, gain: 0.14, decayRatio: 0.3 },
+          { mult: 4, gain: 0.055, decayRatio: 0.18 },
+        ]
+      : [
+          { mult: 1, gain: 1.0, decayRatio: 1.0 },
+          { mult: 2, gain: 0.28, decayRatio: 0.46 },
+          { mult: 3, gain: 0.08, decayRatio: 0.24 },
+        ];
+
+    partials.forEach(({ mult, gain: pGain, decayRatio }) => {
+      const pFreq = freq * mult * Math.sqrt(1 + inharmonicity * mult * mult);
+      if (pFreq > 4500) return;
+
+      const osc = audioCtx.createOscillator();
+      const env = audioCtx.createGain();
+      const pDecay = Math.max(0.28, durationSec * decayRatio);
+      const pPeak = Math.max(0.0002, velocity * pGain);
+
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(pFreq, now);
+
+      env.gain.setValueAtTime(0.0001, now);
+      env.gain.linearRampToValueAtTime(pPeak, now + attack);
+      env.gain.exponentialRampToValueAtTime(pPeak * 0.4, now + Math.min(0.28, pDecay * 0.28));
+      env.gain.exponentialRampToValueAtTime(0.0001, now + pDecay);
+
+      osc.connect(env);
+      env.connect(noteBus);
+      osc.start(now);
+      osc.stop(now + pDecay + 0.05);
+
+      // Cuerdas unísono en TODAS las notas (como un piano real de 2-3 cuerdas por tecla)
+      if (mult <= 2) {
+        const oscU = audioCtx.createOscillator();
+        const envU = audioCtx.createGain();
+        const detuneHz = isAccent ? (mult === 1 ? 0.5 : -0.6) : (mult === 1 ? 0.32 : -0.38);
+        oscU.type = "sine";
+        oscU.frequency.setValueAtTime(pFreq + detuneHz, now);
+        envU.gain.setValueAtTime(0.0001, now);
+        envU.gain.linearRampToValueAtTime(pPeak * 0.45, now + attack + 0.002);
+        envU.gain.exponentialRampToValueAtTime(0.0001, now + pDecay);
+        oscU.connect(envU);
+        envU.connect(noteBus);
+        oscU.start(now);
+        oscU.stop(now + pDecay + 0.05);
+      }
+    });
+
+    // Golpe de macillo solo muy sutil en notas acentuadas (evita ruido seco en arpegios suaves)
+    if (noiseBuffer && isAccent) {
+      const hammer = audioCtx.createBufferSource();
+      const bp = audioCtx.createBiquadFilter();
+      const hGain = audioCtx.createGain();
+      hammer.buffer = noiseBuffer;
+      bp.type = "bandpass";
+      bp.frequency.value = Math.min(950, Math.max(180, freq * 1.9));
+      bp.Q.value = 1.6;
+      hGain.gain.setValueAtTime(velocity * 0.08, now);
+      hGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.018);
+      hammer.connect(bp);
+      bp.connect(hGain);
+      hGain.connect(noteBus);
+      hammer.start(now);
+    }
   }
 
   function startAmbientSynth() {
@@ -366,18 +484,51 @@
     }
     stopAmbientSynth();
 
+    if (!noiseBuffer) {
+      noiseBuffer = createNoiseBuffer(audioCtx);
+    }
+    if (!convolverNode) {
+      convolverNode = audioCtx.createConvolver();
+      convolverNode.buffer = createPianoImpulse(audioCtx, 2.2);
+    }
+
     ambientGain = audioCtx.createGain();
     ambientGain.gain.setValueAtTime(
-      isMuted || volume === 0 ? 0.0001 : Math.max(0.0001, volume * 0.65),
+      isMuted || volume === 0 ? 0.0001 : Math.max(0.0001, volume * 0.85),
       audioCtx.currentTime
     );
 
-    const filter = audioCtx.createBiquadFilter();
-    filter.type = "lowpass";
-    filter.frequency.value = 1150;
+    const warmth = audioCtx.createBiquadFilter();
+    warmth.type = "lowshelf";
+    warmth.frequency.value = 260;
+    warmth.gain.value = 3.8;
 
-    ambientGain.connect(filter);
-    filter.connect(audioCtx.destination);
+    const airCut = audioCtx.createBiquadFilter();
+    airCut.type = "lowpass";
+    airCut.frequency.value = 3000;
+    airCut.Q.value = 0.45;
+
+    const comp = audioCtx.createDynamicsCompressor();
+    comp.threshold.value = -16;
+    comp.knee.value = 12;
+    comp.ratio.value = 3.0;
+    comp.attack.value = 0.015;
+    comp.release.value = 0.3;
+
+    const dryGain = audioCtx.createGain();
+    dryGain.gain.value = 0.78;
+
+    const wetGain = audioCtx.createGain();
+    wetGain.gain.value = 0.38;
+
+    ambientGain.connect(warmth);
+    warmth.connect(airCut);
+    airCut.connect(dryGain);
+    dryGain.connect(comp);
+    airCut.connect(convolverNode);
+    convolverNode.connect(wetGain);
+    wetGain.connect(comp);
+    comp.connect(audioCtx.destination);
 
     stepIndex = 0;
     const triggerStep = () => {
@@ -385,24 +536,25 @@
       const beatStep = stepIndex % 12;
 
       if (beatStep === 0 && bar.bass) {
-        bar.bass.forEach((n, idx) => playPianoNote(NOTE_HZ[n], 4.2, idx === 0 ? 0.14 : 0.1));
+        bar.bass.forEach((n, idx) => playPianoNote(NOTE_HZ[n], 4.8, idx === 0 ? 0.155 : 0.11, true));
       }
       if (beatStep === 6 && bar.bassMid) {
-        bar.bassMid.forEach((n, idx) => playPianoNote(NOTE_HZ[n], 2.5, idx === 0 ? 0.13 : 0.09));
+        bar.bassMid.forEach((n, idx) => playPianoNote(NOTE_HZ[n], 3.1, idx === 0 ? 0.135 : 0.095, true));
       }
 
       const arpNote = bar.arp[beatStep];
-      playPianoNote(NOTE_HZ[arpNote], 1.45, 0.085);
+      const arpAmp = beatStep % 3 === 0 ? 0.092 : 0.076;
+      playPianoNote(NOTE_HZ[arpNote], 2.35, arpAmp, false);
 
       const melHit = bar.mel[beatStep];
       if (melHit) {
-        playPianoNote(NOTE_HZ[melHit[0]], melHit[1], 0.15);
+        playPianoNote(NOTE_HZ[melHit[0]], melHit[1] * 1.45, 0.16, true);
       }
       stepIndex += 1;
     };
 
     triggerStep();
-    noteTimer = setInterval(triggerStep, 390);
+    noteTimer = setInterval(triggerStep, 395);
   }
 
   function stopAmbientSynth() {
@@ -410,7 +562,7 @@
     noteTimer = null;
     if (ambientGain && audioCtx) {
       try {
-        ambientGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.08);
+        ambientGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.12);
       } catch {
         // Ignorar si ya fue cerrado
       }
@@ -450,7 +602,7 @@
     updateSliderUI(simTime, fallbackDuration);
   }
 
-  playBtn.addEventListener("click", async () => {
+  async function startMusic() {
     if (hasRealAudio) {
       if (audioEl.paused) {
         try {
@@ -459,14 +611,10 @@
         } catch {
           showToast("No se pudo reproducir el audio");
         }
-      } else {
-        audioEl.pause();
-        setPlayingState(false);
       }
       return;
     }
 
-    // Modo ambiente integrado
     if (!isPlaying) {
       setPlayingState(true);
       startAmbientSynth();
@@ -475,10 +623,34 @@
         simTime = (simTime + 1) % fallbackDuration;
         updateSliderUI(simTime, fallbackDuration);
       }, 1000);
-    } else {
+    }
+  }
+
+  function pauseMusic() {
+    if (hasRealAudio) {
+      audioEl.pause();
       setPlayingState(false);
-      clearInterval(simTimer);
-      stopAmbientSynth();
+      return;
+    }
+    setPlayingState(false);
+    clearInterval(simTimer);
+    stopAmbientSynth();
+  }
+
+  playBtn.addEventListener("click", async () => {
+    if (hasRealAudio) {
+      if (audioEl.paused) {
+        await startMusic();
+      } else {
+        pauseMusic();
+      }
+      return;
+    }
+
+    if (!isPlaying) {
+      await startMusic();
+    } else {
+      pauseMusic();
     }
   });
 
@@ -494,12 +666,81 @@
       audioEl.muted = isMuted || volume === 0;
       audioEl.volume = volume;
     } else if (ambientGain && audioCtx) {
-      const targetGain = isMuted || volume === 0 ? 0.0001 : Math.max(0.0001, volume * 0.65);
+      const targetGain = isMuted || volume === 0 ? 0.0001 : Math.max(0.0001, volume * 0.85);
       ambientGain.gain.setTargetAtTime(targetGain, audioCtx.currentTime, 0.05);
     }
   }
 
   applyVolumeUI();
+
+  function typeQuote(text) {
+    if (!profileQuote || !text) return;
+    if (prefersReducedMotion) {
+      profileQuote.textContent = text;
+      return;
+    }
+
+    profileQuote.innerHTML = "";
+    const caret = document.createElement("span");
+    caret.className = "quote-caret";
+    caret.setAttribute("aria-hidden", "true");
+    profileQuote.appendChild(caret);
+
+    const chars = Array.from(text);
+    let idx = 0;
+
+    function nextChar() {
+      if (idx >= chars.length) {
+        setTimeout(() => {
+          caret.classList.add("is-done");
+        }, 1600);
+        return;
+      }
+
+      const ch = chars[idx];
+      const span = document.createElement("span");
+      span.className = "quote-char";
+      span.textContent = ch;
+      profileQuote.insertBefore(span, caret);
+      idx += 1;
+
+      let delay = 48 + Math.random() * 28;
+      if (ch === " ") delay = 36 + Math.random() * 20;
+      else if (ch === ".") delay = 210;
+      else if (ch === "," || ch === "'") delay = 95;
+
+      setTimeout(nextChar, delay);
+    }
+
+    setTimeout(nextChar, 380);
+  }
+
+  // Pantalla de entrada ([ click here ]) -> entra al menú e inicia la música automáticamente
+  let hasEntered = false;
+  function enterSite() {
+    if (hasEntered) return;
+    hasEntered = true;
+    if (entryGate) {
+      entryGate.classList.add("is-leaving");
+    }
+    if (mainStage) {
+      mainStage.classList.add("is-entered");
+    }
+    startMusic();
+    typeQuote((cfg.profile && cfg.profile.quote) || "");
+  }
+
+  if (entryGate) {
+    entryGate.addEventListener("click", enterSite);
+    entryGate.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        enterSite();
+      }
+    });
+  } else if (mainStage) {
+    mainStage.classList.add("is-entered");
+  }
 
   muteBtn.addEventListener("click", () => {
     if (isMuted || volume === 0) {
@@ -535,25 +776,252 @@
   });
 
   /* ==========================================================================
-     Brillo e inclinación 3D sutil de la tarjeta
+     Movimiento 3D fluido con el ratón (LERP + parallax por capas)
      ========================================================================== */
   const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (!prefersReducedMotion && cfg.effects?.cardTilt !== false) {
-    profileCard.addEventListener("mousemove", (e) => {
+    const motion = {
+      rx: 0,
+      ry: 0,
+      targetRx: 0,
+      targetRy: 0,
+      px: 0,
+      py: 0,
+      targetPx: 0,
+      targetPy: 0,
+    };
+
+    window.addEventListener("mousemove", (e) => {
+      const vw = window.innerWidth || 1;
+      const vh = window.innerHeight || 1;
+      const nx = (e.clientX / vw - 0.5) * 2; // -1..1
+      const ny = (e.clientY / vh - 0.5) * 2;
+
       const rect = profileCard.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
-      profileCard.style.setProperty("--mx", `${x}px`);
-      profileCard.style.setProperty("--my", `${y}px`);
+      const insideCard =
+        e.clientX >= rect.left &&
+        e.clientX <= rect.right &&
+        e.clientY >= rect.top &&
+        e.clientY <= rect.bottom;
 
-      const rotateY = ((x / rect.width) - 0.5) * 4.5;
-      const rotateX = ((y / rect.height) - 0.5) * -4.5;
-      profileCard.style.transform = `perspective(900px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg)`;
+      const aboutDamp = profileCard.classList.contains("is-about") ? 0.35 : 1;
+
+      if (insideCard) {
+        const lx = e.clientX - rect.left;
+        const ly = e.clientY - rect.top;
+        profileCard.style.setProperty("--mx", `${lx}px`);
+        profileCard.style.setProperty("--my", `${ly}px`);
+
+        const cx = (lx / rect.width - 0.5) * 2;
+        const cy = (ly / rect.height - 0.5) * 2;
+        motion.targetRy = cx * 4.5 * aboutDamp;
+        motion.targetRx = -cy * 4.0 * aboutDamp;
+        motion.targetPx = cx * aboutDamp;
+        motion.targetPy = cy * aboutDamp;
+      } else {
+        motion.targetRy = nx * 2.2 * aboutDamp;
+        motion.targetRx = -ny * 1.8 * aboutDamp;
+        motion.targetPx = nx * 0.45 * aboutDamp;
+        motion.targetPy = ny * 0.45 * aboutDamp;
+      }
     });
 
-    profileCard.addEventListener("mouseleave", () => {
-      profileCard.style.transform = "perspective(900px) rotateX(0deg) rotateY(0deg)";
+    document.addEventListener("mouseleave", () => {
+      motion.targetRx = 0;
+      motion.targetRy = 0;
+      motion.targetPx = 0;
+      motion.targetPy = 0;
     });
+
+    function animateMotion() {
+      const ease = 0.1;
+      motion.rx += (motion.targetRx - motion.rx) * ease;
+      motion.ry += (motion.targetRy - motion.ry) * ease;
+      motion.px += (motion.targetPx - motion.px) * ease;
+      motion.py += (motion.targetPy - motion.py) * ease;
+
+      profileCard.style.transform = `perspective(1100px) rotateX(${motion.rx.toFixed(3)}deg) rotateY(${motion.ry.toFixed(3)}deg)`;
+      profileCard.style.setProperty("--px-h", `${(motion.px * 3.5).toFixed(2)}px`);
+      profileCard.style.setProperty("--py-h", `${(motion.py * 3.5).toFixed(2)}px`);
+      profileCard.style.setProperty("--px-l", `${(motion.px * 5).toFixed(2)}px`);
+      profileCard.style.setProperty("--py-l", `${(motion.py * 5).toFixed(2)}px`);
+
+      if (backdropVideo) {
+        backdropVideo.style.setProperty("--bg-x", `${(-motion.px * 7).toFixed(2)}px`);
+        backdropVideo.style.setProperty("--bg-y", `${(-motion.py * 5).toFixed(2)}px`);
+      }
+
+      requestAnimationFrame(animateMotion);
+    }
+
+    requestAnimationFrame(animateMotion);
+  }
+
+  /* ==========================================================================
+     Cursor estrella con estela luminosa de estrella fugaz
+     ========================================================================== */
+  function initStarCursor() {
+    const finePointer = window.matchMedia("(pointer: fine)").matches;
+    if (!finePointer || prefersReducedMotion) return;
+
+    const canvas = document.getElementById("cursorCanvas");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    document.body.classList.add("has-star-cursor");
+
+    let w = 0;
+    let h = 0;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    function resize() {
+      w = window.innerWidth;
+      h = window.innerHeight;
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resize();
+    window.addEventListener("resize", resize);
+
+    let active = false;
+    let hoveringInteractive = false;
+    let mx = w * 0.5;
+    let my = h * 0.5;
+    let sx = mx;
+    let sy = my;
+    let starAngle = 0;
+    let starScale = 1;
+    const trail = [];
+    const sparks = [];
+
+    window.addEventListener("mousemove", (e) => {
+      active = true;
+      mx = e.clientX;
+      my = e.clientY;
+      const target = e.target;
+      hoveringInteractive = Boolean(
+        target && target.closest && target.closest("a, button, input, [role='button']")
+      );
+
+      const dx = mx - sx;
+      const dy = my - sy;
+      const speed = Math.hypot(dx, dy);
+      if (speed > 4 && Math.random() < 0.45) {
+        sparks.push({
+          x: mx + (Math.random() - 0.5) * 4,
+          y: my + (Math.random() - 0.5) * 4,
+          vx: -dx * 0.04 + (Math.random() - 0.5) * 0.5,
+          vy: -dy * 0.04 + (Math.random() - 0.5) * 0.5,
+          r: 0.7 + Math.random() * 1.1,
+          life: 1,
+        });
+      }
+    });
+
+    document.addEventListener("mouseleave", () => {
+      active = false;
+    });
+
+    function drawFourPointStar(x, y, outerR, innerR, rot) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rot);
+      ctx.beginPath();
+      for (let i = 0; i < 8; i += 1) {
+        const r = i % 2 === 0 ? outerR : innerR;
+        const angle = (i * Math.PI) / 4;
+        const px = Math.cos(angle) * r;
+        const py = Math.sin(angle) * r;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function tick() {
+      ctx.clearRect(0, 0, w, h);
+
+      if (active) {
+        sx += (mx - sx) * 0.36;
+        sy += (my - sy) * 0.36;
+
+        trail.push({ x: sx, y: sy, life: 1 });
+        if (trail.length > 24) trail.shift();
+      }
+
+      // Envejecer la estela
+      for (let i = trail.length - 1; i >= 0; i -= 1) {
+        trail[i].life -= 0.045;
+        if (trail[i].life <= 0) trail.splice(i, 1);
+      }
+
+      // Dibujar hilo de luz suave (estrella fugaz)
+      if (trail.length > 1) {
+        for (let i = 1; i < trail.length; i += 1) {
+          const p0 = trail[i - 1];
+          const p1 = trail[i];
+          const ratio = i / trail.length;
+          const alpha = Math.max(0, p1.life * ratio * 0.75);
+
+          ctx.beginPath();
+          ctx.moveTo(p0.x, p0.y);
+          ctx.lineTo(p1.x, p1.y);
+          ctx.strokeStyle = `rgba(218, 212, 255, ${alpha.toFixed(3)})`;
+          ctx.lineWidth = 0.6 + ratio * 2.5;
+          ctx.lineCap = "round";
+          ctx.shadowColor = "rgba(190, 175, 255, 0.75)";
+          ctx.shadowBlur = 10;
+          ctx.stroke();
+        }
+        ctx.shadowBlur = 0;
+      }
+
+      // Chispas microscópicas del rastro
+      for (let i = sparks.length - 1; i >= 0; i -= 1) {
+        const sp = sparks[i];
+        sp.x += sp.vx;
+        sp.y += sp.vy;
+        sp.life -= 0.035;
+        if (sp.life <= 0) {
+          sparks.splice(i, 1);
+          continue;
+        }
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(244, 215, 255, ${(sp.life * 0.75).toFixed(3)})`;
+        ctx.fill();
+      }
+
+      // Estrella principal en la punta del cursor
+      if (active) {
+        const targetScale = hoveringInteractive ? 1.28 : 1;
+        starScale += (targetScale - starScale) * 0.2;
+        starAngle += hoveringInteractive ? 0.03 : 0.01;
+
+        const glow = ctx.createRadialGradient(sx, sy, 0, sx, sy, 16 * starScale);
+        glow.addColorStop(0, "rgba(255, 255, 255, 0.65)");
+        glow.addColorStop(0.45, "rgba(196, 184, 255, 0.28)");
+        glow.addColorStop(1, "rgba(196, 184, 255, 0)");
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(sx, sy, 16 * starScale, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#ffffff";
+        ctx.shadowColor = "rgba(210, 198, 255, 0.95)";
+        ctx.shadowBlur = 10;
+        drawFourPointStar(sx, sy, 7.5 * starScale, 2.1 * starScale, starAngle);
+        ctx.shadowBlur = 0;
+      }
+
+      requestAnimationFrame(tick);
+    }
+
+    requestAnimationFrame(tick);
   }
 
   /* ==========================================================================
@@ -621,4 +1089,5 @@
 
   applyConfig();
   initParticles();
+  initStarCursor();
 })();

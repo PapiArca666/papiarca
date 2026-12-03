@@ -39,6 +39,22 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+@media (pointer: fine) {
+  body.has-star-cursor,
+  body.has-star-cursor * {
+    cursor: none !important;
+  }
+}
+
+.cursor-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 9999;
+  pointer-events: none;
+}
+
 /* ==========================================================================
    Fondo crepuscular en capas
    ========================================================================== */
@@ -64,13 +80,15 @@ body {
 
 .backdrop-video {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  inset: -2%;
+  width: 104%;
+  height: 104%;
   object-fit: cover;
   filter: saturate(1.05) brightness(0.84);
   opacity: 0;
-  transition: opacity 0.2s ease;
+  transform: translate3d(var(--bg-x, 0px), var(--bg-y, 0px), 0) scale(1.04);
+  transition: opacity 0.2s ease, transform 0.12s ease-out;
+  will-change: transform;
 }
 
 .backdrop-video.is-ready {
@@ -109,6 +127,57 @@ body {
 }
 
 /* ==========================================================================
+   Pantalla de entrada ([ click here ])
+   ========================================================================== */
+.entry-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  background: rgba(9, 8, 16, 0.34);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+  cursor: pointer;
+  user-select: none;
+  transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.55s ease;
+}
+
+.entry-gate.is-leaving {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.entry-text {
+  font-size: 0.92rem;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: lowercase;
+  color: rgba(244, 243, 250, 0.88);
+  text-shadow: 0 0 18px rgba(169, 164, 248, 0.45);
+  padding: 12px 22px;
+  border-radius: 999px;
+  transition: transform 0.25s ease, color 0.25s ease, text-shadow 0.25s ease;
+  animation: entryPulse 2.3s ease-in-out infinite;
+}
+
+.entry-gate:hover .entry-text {
+  transform: scale(1.06);
+  color: #ffffff;
+  text-shadow: 0 0 24px rgba(240, 140, 200, 0.65);
+}
+
+@keyframes entryPulse {
+  0%, 100% {
+    opacity: 0.9;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+/* ==========================================================================
    Escenario y Tarjeta Glassmorphism
    ========================================================================== */
 .stage {
@@ -118,6 +187,19 @@ body {
   display: grid;
   place-items: center;
   padding: 24px 16px;
+  perspective: 1100px;
+  opacity: 0;
+  transform: scale(0.95) translateY(12px);
+  pointer-events: none;
+  transition:
+    opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.1s,
+    transform 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.1s;
+}
+
+.stage.is-entered {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+  pointer-events: auto;
 }
 
 .profile-card {
@@ -131,23 +213,20 @@ body {
   -webkit-backdrop-filter: blur(24px) saturate(145%);
   box-shadow:
     0 28px 64px rgba(7, 6, 16, 0.56),
-    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
     inset 0 -1px 0 rgba(255, 255, 255, 0.04);
   overflow: hidden;
   transform-style: preserve-3d;
-  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
-  animation: cardEnter 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform;
+  transition: box-shadow 0.3s ease;
 }
 
-@keyframes cardEnter {
-  from {
-    opacity: 0;
-    transform: translateY(16px) scale(0.975);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
+.profile-card:hover {
+  box-shadow:
+    0 34px 76px rgba(7, 6, 18, 0.68),
+    0 0 32px rgba(169, 164, 248, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.26),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.06);
 }
 
 .card-glow {
@@ -156,11 +235,13 @@ body {
   pointer-events: none;
   opacity: 0;
   transition: opacity 0.35s ease;
-  background: radial-gradient(
-    260px circle at var(--mx, 50%) var(--my, 30%),
-    rgba(255, 255, 255, 0.095),
-    transparent 70%
-  );
+  background:
+    radial-gradient(
+      260px circle at var(--mx, 50%) var(--my, 30%),
+      rgba(255, 255, 255, 0.13),
+      rgba(169, 164, 248, 0.06) 38%,
+      transparent 70%
+    );
 }
 
 .profile-card:hover .card-glow {
@@ -227,6 +308,7 @@ body {
   align-items: center;
   text-align: center;
   margin-bottom: 20px;
+  transform: translate3d(var(--px-h, 0px), var(--py-h, 0px), 22px);
 }
 
 .avatar-wrap {
@@ -309,10 +391,10 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 17px;
-  height: 17px;
-  color: #e6e4ff;
-  filter: drop-shadow(0 0 6px rgba(169, 164, 248, 0.45));
+  width: 18px;
+  height: 18px;
+  color: #e2dfff;
+  flex-shrink: 0;
 }
 
 .verified-badge svg {
@@ -332,8 +414,59 @@ body {
   font-style: italic;
   font-weight: 500;
   font-size: 1.08rem;
+  line-height: 1.4;
+  min-height: 1.52em;
   color: var(--text-soft);
   letter-spacing: 0.01em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.quote-char {
+  display: inline-block;
+  white-space: pre;
+  animation: charReveal 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes charReveal {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+    transform: translateY(3px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0) scale(1);
+  }
+}
+
+.quote-caret {
+  display: inline-block;
+  width: 1.5px;
+  height: 1.05em;
+  margin-left: 2px;
+  border-radius: 999px;
+  background: linear-gradient(to bottom, #ffffff, var(--accent-lavender));
+  box-shadow: 0 0 8px rgba(169, 164, 248, 0.85);
+  animation: caretBlink 0.75s ease-in-out infinite;
+  transition: opacity 0.55s ease;
+}
+
+.quote-caret.is-done {
+  opacity: 0;
+  animation: none;
+}
+
+@keyframes caretBlink {
+  0%, 45% {
+    opacity: 1;
+  }
+  55%, 100% {
+    opacity: 0.12;
+  }
 }
 
 /* ==========================================================================
@@ -344,6 +477,7 @@ body {
   flex-direction: column;
   gap: 9px;
   margin-bottom: 18px;
+  transform: translate3d(var(--px-l, 0px), var(--py-l, 0px), 28px);
 }
 
 .link-btn {
@@ -365,18 +499,37 @@ body {
   text-transform: uppercase;
   text-decoration: none;
   cursor: pointer;
+  overflow: hidden;
   transition:
-    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
-    background-color 0.2s ease,
-    border-color 0.2s ease,
-    box-shadow 0.2s ease;
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.22s ease,
+    border-color 0.22s ease,
+    box-shadow 0.22s ease;
+}
+
+.link-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    140px circle at var(--bx, 50%) var(--by, 50%),
+    rgba(255, 255, 255, 0.14),
+    transparent 70%
+  );
+  transition: opacity 0.22s ease;
+}
+
+.link-btn:hover::before {
+  opacity: 1;
 }
 
 .link-btn:hover {
-  transform: translateY(-2px);
+  transform: translateY(-2px) scale(1.015);
   background: var(--btn-bg-hover);
   border-color: var(--btn-border-hover);
-  box-shadow: 0 8px 20px rgba(10, 9, 20, 0.25);
+  box-shadow: 0 10px 24px rgba(10, 9, 20, 0.32);
 }
 
 .link-btn:active {
@@ -942,14 +1095,16 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .backdrop-image,
   .status-dot,
-  .profile-card,
+  .entry-text,
   .eq-bars span {
     animation: none !important;
   }
 
   .profile-card,
   .link-btn,
-  .card-view {
+  .card-view,
+  .stage,
+  .entry-gate {
     transition: none !important;
   }
 }

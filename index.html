@@ -37,8 +37,19 @@
       <div class="backdrop-vignette"></div>
     </div>
 
+    <!-- Pantalla inicial (desbloquea reproducción automática de música) -->
+    <div
+      class="entry-gate"
+      id="entryGate"
+      role="button"
+      tabindex="0"
+      aria-label="Haz clic para entrar y reproducir música"
+    >
+      <span class="entry-text">[ click here ]</span>
+    </div>
+
     <!-- Contenedor principal centrado -->
-    <main class="stage">
+    <main class="stage" id="mainStage">
       <section class="profile-card" id="profileCard" aria-label="Tarjeta de perfil personal">
         <!-- Brillo reactivo sutil al cursor -->
         <div class="card-glow" id="cardGlow" aria-hidden="true"></div>
@@ -73,7 +84,15 @@
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                   <path
                     fill="currentColor"
-                    d="M12 2.25l2.36 1.98 3.04-.46.98 2.91 2.72 1.44-.56 3.02 1.44 2.72-2.06 2.3-.18 3.07-2.96.81-1.66 2.59-3.05-.34-2.61 1.63-2.61-1.63-3.05.34-1.66-2.59-2.96-.81-.18-3.07-2.06-2.3 1.44-2.72-.56-3.02 2.72-1.44.98-2.91 3.04.46L12 2.25zm-1.15 12.6l5.15-5.15-1.15-1.15-4 4-1.85-1.85-1.15 1.15 3 3z"
+                    d="M12 2l2.35 1.85 2.98-.35.95 2.84 2.65 1.42-.52 2.95L21.8 13.4l-1.98 2.25-.18 2.98-2.88.78-1.62 2.52-2.96-.33L12 22.8l-2.18-1.2-2.96.33-1.62-2.52-2.88-.78-.18-2.98L.2 13.4l1.39-2.69-.52-2.95 2.65-1.42.95-2.84 2.98.35L12 2z"
+                  />
+                  <path
+                    fill="none"
+                    stroke="#171525"
+                    stroke-width="2.4"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M8.5 12.3l2.4 2.4 4.8-5.1"
                   />
                 </svg>
               </span>
@@ -211,6 +230,9 @@
         </div>
       </section>
     </main>
+
+    <!-- Lienzo del cursor estrella fugaz -->
+    <canvas class="cursor-canvas" id="cursorCanvas" aria-hidden="true"></canvas>
 
     <!-- Notificación flotante (toast) al copiar Discord -->
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
