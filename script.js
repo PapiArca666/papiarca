@@ -35,6 +35,7 @@
   const backdropImage = document.getElementById("backdropImage");
   const backdropVideo = document.getElementById("backdropVideo");
   const profileCard = document.getElementById("profileCard");
+  const cardGlow = document.getElementById("cardGlow");
   const mainView = document.getElementById("mainView");
   const aboutView = document.getElementById("aboutView");
   const avatarImg = document.getElementById("avatarImg");
@@ -270,10 +271,6 @@
       }
 
       if (el) {
-        el.addEventListener("mousemove", (e) => {
-          el.style.setProperty("--bx", `${e.offsetX}px`);
-          el.style.setProperty("--by", `${e.offsetY}px`);
-        });
         linksList.appendChild(el);
       }
     });
@@ -816,8 +813,9 @@
         if (insideCard) {
           const lx = e.clientX - cardRect.left;
           const ly = e.clientY - cardRect.top;
-          profileCard.style.setProperty("--mx", `${lx}px`);
-          profileCard.style.setProperty("--my", `${ly}px`);
+          if (cardGlow) {
+            cardGlow.style.transform = `translate3d(${lx.toFixed(1)}px, ${ly.toFixed(1)}px, 0)`;
+          }
 
           const cx = (lx / cardRect.width - 0.5) * 2;
           const cy = (ly / cardRect.height - 0.5) * 2;
@@ -862,7 +860,7 @@
   }
 
   /* ==========================================================================
-     Cursor estrella con estela luminosa de estrella fugaz (sin shadowBlur)
+     Cursor estrella nativo (0ms de latencia) + estela de estrella fugaz en canvas
      ========================================================================== */
   function initStarCursor() {
     const finePointer = window.matchMedia("(pointer: fine)").matches;
@@ -885,104 +883,61 @@
     resize();
     window.addEventListener("resize", resize, { passive: true });
 
-    // Sprite pre-renderizado para el halo de la estrella (cero costo por frame)
-    const glowSprite = document.createElement("canvas");
-    glowSprite.width = 40;
-    glowSprite.height = 40;
-    const gctx = glowSprite.getContext("2d");
-    if (gctx) {
-      const g = gctx.createRadialGradient(20, 20, 0, 20, 20, 20);
-      g.addColorStop(0, "rgba(255, 255, 255, 0.72)");
-      g.addColorStop(0.4, "rgba(196, 184, 255, 0.28)");
-      g.addColorStop(1, "rgba(196, 184, 255, 0)");
-      gctx.fillStyle = g;
-      gctx.fillRect(0, 0, 40, 40);
-    }
-
-    let active = false;
-    let hoveringInteractive = false;
-    let mx = w * 0.5;
-    let my = h * 0.5;
-    let sx = mx;
-    let sy = my;
-    let starAngle = 0;
-    let starScale = 1;
-    let lastMoveTs = 0;
+    let prevX = -1;
+    let prevY = -1;
+    let rafId = null;
     const trail = [];
     const sparks = [];
+
+    function ensureTick() {
+      if (!rafId) {
+        rafId = requestAnimationFrame(tick);
+      }
+    }
 
     window.addEventListener(
       "mousemove",
       (e) => {
-        active = true;
-        lastMoveTs = performance.now();
-        mx = e.clientX;
-        my = e.clientY;
-        const target = e.target;
-        hoveringInteractive = Boolean(
-          target && target.closest && target.closest("a, button, input, [role='button']")
-        );
+        const mx = e.clientX;
+        const my = e.clientY;
 
-        const dx = mx - sx;
-        const dy = my - sy;
-        if (dx * dx + dy * dy > 24 && sparks.length < 18 && Math.random() < 0.4) {
-          sparks.push({
-            x: mx + (Math.random() - 0.5) * 4,
-            y: my + (Math.random() - 0.5) * 4,
-            vx: -dx * 0.035 + (Math.random() - 0.5) * 0.45,
-            vy: -dy * 0.035 + (Math.random() - 0.5) * 0.45,
-            r: 0.7 + Math.random() * 1.0,
-            life: 1,
-          });
+        trail.push({ x: mx, y: my, life: 1 });
+        if (trail.length > 16) trail.shift();
+
+        if (prevX >= 0) {
+          const dx = mx - prevX;
+          const dy = my - prevY;
+          if (dx * dx + dy * dy > 36 && sparks.length < 14 && Math.random() < 0.35) {
+            sparks.push({
+              x: mx + (Math.random() - 0.5) * 4,
+              y: my + (Math.random() - 0.5) * 4,
+              vx: -dx * 0.03 + (Math.random() - 0.5) * 0.4,
+              vy: -dy * 0.03 + (Math.random() - 0.5) * 0.4,
+              r: 0.7 + Math.random() * 1.0,
+              life: 1,
+            });
+          }
         }
+        prevX = mx;
+        prevY = my;
+        ensureTick();
       },
       { passive: true }
     );
 
     document.addEventListener("mouseleave", () => {
-      active = false;
+      prevX = -1;
+      prevY = -1;
     });
 
-    function drawFourPointStar(x, y, outerR, innerR, rot) {
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.rotate(rot);
-      ctx.beginPath();
-      for (let i = 0; i < 8; i += 1) {
-        const r = i % 2 === 0 ? outerR : innerR;
-        const angle = (i * Math.PI) / 4;
-        const px = Math.cos(angle) * r;
-        const py = Math.sin(angle) * r;
-        if (i === 0) ctx.moveTo(px, py);
-        else ctx.lineTo(px, py);
-      }
-      ctx.closePath();
-      ctx.fill();
-      ctx.restore();
-    }
-
-    function tick(now) {
-      requestAnimationFrame(tick);
-      if (document.hidden) return;
-
+    function tick() {
       ctx.clearRect(0, 0, w, h);
 
-      if (active) {
-        sx += (mx - sx) * 0.42;
-        sy += (my - sy) * 0.42;
-
-        if (now - lastMoveTs < 120) {
-          trail.push({ x: sx, y: sy, life: 1 });
-          if (trail.length > 18) trail.shift();
-        }
-      }
-
       for (let i = trail.length - 1; i >= 0; i -= 1) {
-        trail[i].life -= 0.065;
+        trail[i].life -= 0.085;
         if (trail[i].life <= 0) trail.splice(i, 1);
       }
 
-      // Hilo de luz de estrella fugaz con doble trazo rápido (cero shadowBlur)
       if (trail.length > 1) {
         ctx.lineCap = "round";
         for (let i = 1; i < trail.length; i += 1) {
@@ -994,15 +949,15 @@
           ctx.beginPath();
           ctx.moveTo(p0.x, p0.y);
           ctx.lineTo(p1.x, p1.y);
-          ctx.strokeStyle = `rgba(186, 174, 255, ${(alpha * 0.24).toFixed(3)})`;
-          ctx.lineWidth = 2.5 + ratio * 4.5;
+          ctx.strokeStyle = `rgba(186, 174, 255, ${(alpha * 0.25).toFixed(3)})`;
+          ctx.lineWidth = 2.2 + ratio * 4.2;
           ctx.stroke();
 
           ctx.beginPath();
           ctx.moveTo(p0.x, p0.y);
           ctx.lineTo(p1.x, p1.y);
-          ctx.strokeStyle = `rgba(244, 240, 255, ${(alpha * 0.8).toFixed(3)})`;
-          ctx.lineWidth = 0.6 + ratio * 2.0;
+          ctx.strokeStyle = `rgba(246, 242, 255, ${(alpha * 0.82).toFixed(3)})`;
+          ctx.lineWidth = 0.6 + ratio * 1.9;
           ctx.stroke();
         }
       }
@@ -1011,7 +966,7 @@
         const sp = sparks[i];
         sp.x += sp.vx;
         sp.y += sp.vy;
-        sp.life -= 0.045;
+        sp.life -= 0.055;
         if (sp.life <= 0) {
           sparks.splice(i, 1);
           continue;
@@ -1022,20 +977,12 @@
         ctx.fill();
       }
 
-      if (active) {
-        const targetScale = hoveringInteractive ? 1.25 : 1;
-        starScale += (targetScale - starScale) * 0.22;
-        starAngle += hoveringInteractive ? 0.028 : 0.01;
-
-        const gSize = 36 * starScale;
-        ctx.drawImage(glowSprite, sx - gSize * 0.5, sy - gSize * 0.5, gSize, gSize);
-
-        ctx.fillStyle = "#ffffff";
-        drawFourPointStar(sx, sy, 7.2 * starScale, 2.0 * starScale, starAngle);
+      if (trail.length > 0 || sparks.length > 0) {
+        rafId = requestAnimationFrame(tick);
+      } else {
+        rafId = null;
       }
     }
-
-    requestAnimationFrame(tick);
   }
 
   /* ==========================================================================
