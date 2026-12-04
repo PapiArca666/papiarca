@@ -886,6 +886,8 @@
     let prevX = -1;
     let prevY = -1;
     let rafId = null;
+    const MAX_AGE_MS = 155;
+    const MAX_POINTS = 12;
     const trail = [];
     const sparks = [];
 
@@ -895,85 +897,104 @@
       }
     }
 
-    window.addEventListener(
-      "mousemove",
-      (e) => {
-        const mx = e.clientX;
-        const my = e.clientY;
-
-        trail.push({ x: mx, y: my, life: 1 });
-        if (trail.length > 16) trail.shift();
-
-        if (prevX >= 0) {
-          const dx = mx - prevX;
-          const dy = my - prevY;
-          if (dx * dx + dy * dy > 36 && sparks.length < 14 && Math.random() < 0.35) {
-            sparks.push({
-              x: mx + (Math.random() - 0.5) * 4,
-              y: my + (Math.random() - 0.5) * 4,
-              vx: -dx * 0.03 + (Math.random() - 0.5) * 0.4,
-              vy: -dy * 0.03 + (Math.random() - 0.5) * 0.4,
-              r: 0.7 + Math.random() * 1.0,
-              life: 1,
-            });
-          }
+    function pushPoint(x, y, ts) {
+      if (prevX >= 0) {
+        const dx = x - prevX;
+        const dy = y - prevY;
+        const distSq = dx * dx + dy * dy;
+        if (distSq < 4) return;
+        if (distSq > 48 && sparks.length < 12 && Math.random() < 0.3) {
+          sparks.push({
+            x: x + (Math.random() - 0.5) * 3,
+            y: y + (Math.random() - 0.5) * 3,
+            vx: -dx * 0.025 + (Math.random() - 0.5) * 0.35,
+            vy: -dy * 0.025 + (Math.random() - 0.5) * 0.35,
+            r: 0.65 + Math.random() * 0.85,
+            t: ts,
+          });
         }
-        prevX = mx;
-        prevY = my;
-        ensureTick();
-      },
-      { passive: true }
-    );
+      }
+      trail.push({ x, y, t: ts });
+      if (trail.length > MAX_POINTS) trail.shift();
+      prevX = x;
+      prevY = y;
+    }
+
+    const handlePointer = (e) => {
+      const now = performance.now();
+      const samples = typeof e.getCoalescedEvents === "function" ? e.getCoalescedEvents() : null;
+      if (samples && samples.length > 0) {
+        for (let i = 0; i < samples.length; i += 1) {
+          pushPoint(samples[i].clientX, samples[i].clientY, now);
+        }
+      } else {
+        pushPoint(e.clientX, e.clientY, now);
+      }
+      ensureTick();
+    };
+
+    if ("onpointerrawupdate" in window) {
+      window.addEventListener("pointerrawupdate", handlePointer, { passive: true });
+    } else {
+      window.addEventListener("pointermove", handlePointer, { passive: true });
+    }
 
     document.addEventListener("mouseleave", () => {
       prevX = -1;
       prevY = -1;
     });
 
-    function tick() {
+    function tick(now) {
       ctx.clearRect(0, 0, w, h);
 
-      for (let i = trail.length - 1; i >= 0; i -= 1) {
-        trail[i].life -= 0.085;
-        if (trail[i].life <= 0) trail.splice(i, 1);
+      while (trail.length > 0 && now - trail[0].t > MAX_AGE_MS) {
+        trail.shift();
       }
 
       if (trail.length > 1) {
         ctx.lineCap = "round";
+        ctx.lineJoin = "round";
         for (let i = 1; i < trail.length; i += 1) {
           const p0 = trail[i - 1];
           const p1 = trail[i];
-          const ratio = i / trail.length;
-          const alpha = Math.max(0, p1.life * ratio);
+          const pNext = trail[i + 1] || p1;
+          const midX = (p1.x + pNext.x) * 0.5;
+          const midY = (p1.y + pNext.y) * 0.5;
+          const prevMidX = i === 1 ? p0.x : (p0.x + p1.x) * 0.5;
+          const prevMidY = i === 1 ? p0.y : (p0.y + p1.y) * 0.5;
+
+          const ageFactor = Math.max(0, 1 - (now - p1.t) / MAX_AGE_MS);
+          const posFactor = i / trail.length;
+          const alpha = ageFactor * posFactor;
 
           ctx.beginPath();
-          ctx.moveTo(p0.x, p0.y);
-          ctx.lineTo(p1.x, p1.y);
-          ctx.strokeStyle = `rgba(186, 174, 255, ${(alpha * 0.25).toFixed(3)})`;
-          ctx.lineWidth = 2.2 + ratio * 4.2;
+          ctx.moveTo(prevMidX, prevMidY);
+          ctx.quadraticCurveTo(p1.x, p1.y, midX, midY);
+          ctx.strokeStyle = `rgba(186, 174, 255, ${(alpha * 0.24).toFixed(3)})`;
+          ctx.lineWidth = 2.0 + posFactor * 3.8;
           ctx.stroke();
 
           ctx.beginPath();
-          ctx.moveTo(p0.x, p0.y);
-          ctx.lineTo(p1.x, p1.y);
-          ctx.strokeStyle = `rgba(246, 242, 255, ${(alpha * 0.82).toFixed(3)})`;
-          ctx.lineWidth = 0.6 + ratio * 1.9;
+          ctx.moveTo(prevMidX, prevMidY);
+          ctx.quadraticCurveTo(p1.x, p1.y, midX, midY);
+          ctx.strokeStyle = `rgba(248, 244, 255, ${(alpha * 0.85).toFixed(3)})`;
+          ctx.lineWidth = 0.6 + posFactor * 1.8;
           ctx.stroke();
         }
       }
 
       for (let i = sparks.length - 1; i >= 0; i -= 1) {
         const sp = sparks[i];
-        sp.x += sp.vx;
-        sp.y += sp.vy;
-        sp.life -= 0.055;
-        if (sp.life <= 0) {
+        const age = (now - sp.t) / 220;
+        if (age >= 1) {
           sparks.splice(i, 1);
           continue;
         }
+        sp.x += sp.vx;
+        sp.y += sp.vy;
         ctx.beginPath();
         ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(244, 215, 255, ${(sp.life * 0.72).toFixed(3)})`;
+        ctx.fillStyle = `rgba(244, 215, 255, ${((1 - age) * 0.68).toFixed(3)})`;
         ctx.fill();
       }
 
