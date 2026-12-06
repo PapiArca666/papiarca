@@ -70,7 +70,7 @@ window.PAGE_CONFIG = {
   // Si lo dejas vacío (""), al pulsar Play sonará un sintetizador ambiental lo-fi muy suave.
   music: {
     title: 'Piano Sonata No. 14 in C Sharp Minor Op. 27 No 2. "Moonlight Sonata"',
-    artist: "Ludwig van Beethoven, Jaromír Klepáč",
+    artist: "Ludwig van Beethoven",
     cover: "assets/cover-moonlight.svg", // Puedes cambiarlo por otra portada, ej. "assets/cover.jpg"
     audioSrc: "assets/Beethoven.mp3",
     fallbackDurationSeconds: 336, // 5:36 si no hay archivo MP3 cargado
