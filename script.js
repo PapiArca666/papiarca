@@ -886,8 +886,8 @@
     let prevX = -1;
     let prevY = -1;
     let rafId = null;
-    const MAX_AGE_MS = 155;
-    const MAX_POINTS = 12;
+    const MAX_AGE_MS = 340;
+    const MAX_POINTS = 28;
     const trail = [];
     const sparks = [];
 
@@ -966,19 +966,22 @@
           const ageFactor = Math.max(0, 1 - (now - p1.t) / MAX_AGE_MS);
           const posFactor = i / trail.length;
           const alpha = ageFactor * posFactor;
+          // Transición de rosa pastel en la cola hacia lavanda y blanco en la punta
+          const rGlow = Math.round(238 - posFactor * 50);
+          const gGlow = Math.round(145 + posFactor * 45);
 
           ctx.beginPath();
           ctx.moveTo(prevMidX, prevMidY);
           ctx.quadraticCurveTo(p1.x, p1.y, midX, midY);
-          ctx.strokeStyle = `rgba(186, 174, 255, ${(alpha * 0.24).toFixed(3)})`;
-          ctx.lineWidth = 2.0 + posFactor * 3.8;
+          ctx.strokeStyle = `rgba(${rGlow}, ${gGlow}, 255, ${(alpha * 0.26).toFixed(3)})`;
+          ctx.lineWidth = 1.6 + posFactor * 4.8;
           ctx.stroke();
 
           ctx.beginPath();
           ctx.moveTo(prevMidX, prevMidY);
           ctx.quadraticCurveTo(p1.x, p1.y, midX, midY);
-          ctx.strokeStyle = `rgba(248, 244, 255, ${(alpha * 0.85).toFixed(3)})`;
-          ctx.lineWidth = 0.6 + posFactor * 1.8;
+          ctx.strokeStyle = `rgba(248, 244, 255, ${(alpha * 0.88).toFixed(3)})`;
+          ctx.lineWidth = 0.5 + posFactor * 2.1;
           ctx.stroke();
         }
       }
