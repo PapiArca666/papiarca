@@ -18,7 +18,7 @@ window.PAGE_CONFIG = {
     statusTooltip: "Online",
     quote: "I don't want to be the hero...",
     avatar: "assets/avatar.jpg",
-    background: "assets/bg-twilight.svg",
+    background: "",
     backgroundVideo: "assets/bg-video.mp4", // Deja "" si prefieres solo imagen de fondo
   },
 
