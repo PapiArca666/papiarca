@@ -772,7 +772,7 @@
   });
 
   /* ==========================================================================
-     Movimiento 3D fluido y ligero con el ratón (se detiene en reposo)
+     Movimiento 3D fluido y ligero con el ratón (0 escrituras DOM en mousemove)
      ========================================================================== */
   const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (!prefersReducedMotion && cfg.effects?.cardTilt !== false) {
@@ -781,6 +781,9 @@
       ry: 0,
       targetRx: 0,
       targetRy: 0,
+      glowX: 0,
+      glowY: 0,
+      glowDirty: false,
       rafId: null,
     };
 
@@ -798,8 +801,9 @@
     }
 
     window.addEventListener(
-      "mousemove",
+      "pointermove",
       (e) => {
+        if (e.pointerType && e.pointerType !== "mouse") return;
         const vw = window.innerWidth || 1;
         const vh = window.innerHeight || 1;
         const insideCard =
@@ -813,9 +817,9 @@
         if (insideCard) {
           const lx = e.clientX - cardRect.left;
           const ly = e.clientY - cardRect.top;
-          if (cardGlow) {
-            cardGlow.style.transform = `translate3d(${lx.toFixed(1)}px, ${ly.toFixed(1)}px, 0)`;
-          }
+          motion.glowX = lx;
+          motion.glowY = ly;
+          motion.glowDirty = true;
 
           const cx = (lx / cardRect.width - 0.5) * 2;
           const cy = (ly / cardRect.height - 0.5) * 2;
@@ -840,11 +844,16 @@
     });
 
     function animateMotion() {
-      const ease = 0.14;
+      if (motion.glowDirty && cardGlow) {
+        cardGlow.style.transform = `translate3d(${motion.glowX.toFixed(1)}px, ${motion.glowY.toFixed(1)}px, 0)`;
+        motion.glowDirty = false;
+      }
+
+      const ease = 0.16;
       const dRx = motion.targetRx - motion.rx;
       const dRy = motion.targetRy - motion.ry;
 
-      if (Math.abs(dRx) < 0.015 && Math.abs(dRy) < 0.015) {
+      if (Math.abs(dRx) < 0.02 && Math.abs(dRy) < 0.02) {
         motion.rx = motion.targetRx;
         motion.ry = motion.targetRy;
         profileCard.style.transform = `perspective(1100px) rotateX(${motion.rx.toFixed(2)}deg) rotateY(${motion.ry.toFixed(2)}deg)`;
@@ -860,7 +869,7 @@
   }
 
   /* ==========================================================================
-     Cursor estrella nativo (0ms de latencia) + estela de estrella fugaz en canvas
+     Cursor círculo nativo + estela luminosa con dirty-rect (máxima fluidez)
      ========================================================================== */
   function initStarCursor() {
     const finePointer = window.matchMedia("(pointer: fine)").matches;
@@ -879,6 +888,7 @@
     function resize() {
       w = canvas.width = window.innerWidth;
       h = canvas.height = window.innerHeight;
+      dirtyBox = null;
     }
     resize();
     window.addEventListener("resize", resize, { passive: true });
@@ -886,8 +896,9 @@
     let prevX = -1;
     let prevY = -1;
     let rafId = null;
-    const MAX_AGE_MS = 340;
-    const MAX_POINTS = 28;
+    let dirtyBox = null;
+    const MAX_AGE_MS = 320;
+    const MAX_POINTS = 26;
     const trail = [];
     const sparks = [];
 
@@ -902,13 +913,13 @@
         const dx = x - prevX;
         const dy = y - prevY;
         const distSq = dx * dx + dy * dy;
-        if (distSq < 4) return;
-        if (distSq > 48 && sparks.length < 12 && Math.random() < 0.3) {
+        if (distSq < 9) return;
+        if (distSq > 64 && sparks.length < 10 && Math.random() < 0.28) {
           sparks.push({
             x: x + (Math.random() - 0.5) * 3,
             y: y + (Math.random() - 0.5) * 3,
-            vx: -dx * 0.025 + (Math.random() - 0.5) * 0.35,
-            vy: -dy * 0.025 + (Math.random() - 0.5) * 0.35,
+            vx: -dx * 0.02 + (Math.random() - 0.5) * 0.3,
+            vy: -dy * 0.02 + (Math.random() - 0.5) * 0.3,
             r: 0.65 + Math.random() * 0.85,
             t: ts,
           });
@@ -920,24 +931,26 @@
       prevY = y;
     }
 
-    const handlePointer = (e) => {
-      const now = performance.now();
-      const samples = typeof e.getCoalescedEvents === "function" ? e.getCoalescedEvents() : null;
-      if (samples && samples.length > 0) {
-        for (let i = 0; i < samples.length; i += 1) {
-          pushPoint(samples[i].clientX, samples[i].clientY, now);
+    window.addEventListener(
+      "pointermove",
+      (e) => {
+        if (e.pointerType && e.pointerType !== "mouse") return;
+        const now = performance.now();
+        const samples = typeof e.getCoalescedEvents === "function" ? e.getCoalescedEvents() : null;
+        if (samples && samples.length > 0) {
+          const step = samples.length > 4 ? Math.ceil(samples.length / 4) : 1;
+          for (let i = 0; i < samples.length; i += step) {
+            pushPoint(samples[i].clientX, samples[i].clientY, now);
+          }
+          const last = samples[samples.length - 1];
+          pushPoint(last.clientX, last.clientY, now);
+        } else {
+          pushPoint(e.clientX, e.clientY, now);
         }
-      } else {
-        pushPoint(e.clientX, e.clientY, now);
-      }
-      ensureTick();
-    };
-
-    if ("onpointerrawupdate" in window) {
-      window.addEventListener("pointerrawupdate", handlePointer, { passive: true });
-    } else {
-      window.addEventListener("pointermove", handlePointer, { passive: true });
-    }
+        ensureTick();
+      },
+      { passive: true }
+    );
 
     document.addEventListener("mouseleave", () => {
       prevX = -1;
@@ -945,11 +958,20 @@
     });
 
     function tick(now) {
-      ctx.clearRect(0, 0, w, h);
+      if (dirtyBox) {
+        ctx.clearRect(dirtyBox.x, dirtyBox.y, dirtyBox.w, dirtyBox.h);
+      } else {
+        ctx.clearRect(0, 0, w, h);
+      }
 
       while (trail.length > 0 && now - trail[0].t > MAX_AGE_MS) {
         trail.shift();
       }
+
+      let minX = Infinity;
+      let minY = Infinity;
+      let maxX = -Infinity;
+      let maxY = -Infinity;
 
       if (trail.length > 1) {
         ctx.lineCap = "round";
@@ -963,10 +985,18 @@
           const prevMidX = i === 1 ? p0.x : (p0.x + p1.x) * 0.5;
           const prevMidY = i === 1 ? p0.y : (p0.y + p1.y) * 0.5;
 
+          if (p0.x < minX) minX = p0.x;
+          if (p0.y < minY) minY = p0.y;
+          if (p0.x > maxX) maxX = p0.x;
+          if (p0.y > maxY) maxY = p0.y;
+          if (p1.x < minX) minX = p1.x;
+          if (p1.y < minY) minY = p1.y;
+          if (p1.x > maxX) maxX = p1.x;
+          if (p1.y > maxY) maxY = p1.y;
+
           const ageFactor = Math.max(0, 1 - (now - p1.t) / MAX_AGE_MS);
           const posFactor = i / trail.length;
           const alpha = ageFactor * posFactor;
-          // Transición de rosa pastel en la cola hacia lavanda y blanco en la punta
           const rGlow = Math.round(238 - posFactor * 50);
           const gGlow = Math.round(145 + posFactor * 45);
 
@@ -995,10 +1025,26 @@
         }
         sp.x += sp.vx;
         sp.y += sp.vy;
+        if (sp.x < minX) minX = sp.x;
+        if (sp.y < minY) minY = sp.y;
+        if (sp.x > maxX) maxX = sp.x;
+        if (sp.y > maxY) maxY = sp.y;
         ctx.beginPath();
         ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2);
         ctx.fillStyle = `rgba(244, 215, 255, ${((1 - age) * 0.68).toFixed(3)})`;
         ctx.fill();
+      }
+
+      if (minX <= maxX) {
+        const pad = 16;
+        dirtyBox = {
+          x: Math.max(0, Math.floor(minX - pad)),
+          y: Math.max(0, Math.floor(minY - pad)),
+          w: Math.min(w, Math.ceil(maxX - minX + pad * 2)),
+          h: Math.min(h, Math.ceil(maxY - minY + pad * 2)),
+        };
+      } else {
+        dirtyBox = null;
       }
 
       if (trail.length > 0 || sparks.length > 0) {
@@ -1010,7 +1056,7 @@
   }
 
   /* ==========================================================================
-     Partículas / motas estelares flotantes en el fondo
+     Partículas / motas estelares flotantes en el fondo (30fps ligeros)
      ========================================================================== */
   function initParticles() {
     if (prefersReducedMotion || cfg.effects?.particles === false) return;
@@ -1021,7 +1067,8 @@
     let width = 0;
     let height = 0;
     const particles = [];
-    const COUNT = 24;
+    const COUNT = 20;
+    let lastDraw = 0;
 
     function resize() {
       width = canvas.width = window.innerWidth;
@@ -1032,9 +1079,9 @@
       return {
         x: Math.random() * width,
         y: Math.random() * height,
-        r: 0.7 + Math.random() * 1.5,
-        vx: (Math.random() - 0.5) * 0.16,
-        vy: -0.08 - Math.random() * 0.22,
+        r: 0.7 + Math.random() * 1.4,
+        vx: (Math.random() - 0.5) * 0.28,
+        vy: -0.14 - Math.random() * 0.36,
         alpha: 0.2 + Math.random() * 0.55,
         phase: Math.random() * Math.PI * 2,
       };
@@ -1046,14 +1093,15 @@
     }
     window.addEventListener("resize", resize, { passive: true });
 
-    function draw() {
+    function draw(now) {
       requestAnimationFrame(draw);
-      if (document.hidden) return;
+      if (document.hidden || now - lastDraw < 32) return;
+      lastDraw = now;
       ctx.clearRect(0, 0, width, height);
       for (const p of particles) {
         p.x += p.vx;
         p.y += p.vy;
-        p.phase += 0.018;
+        p.phase += 0.032;
 
         if (p.y < -10) {
           p.y = height + 10;
