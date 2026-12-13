@@ -82,8 +82,8 @@ window.PAGE_CONFIG = {
       { label: "GPU", value: "Radeon RX 9060 XT 16GB" },
       { label: "RAM", value: "32 GB · 3200 MHz" },
       { label: "Board", value: "MSI MS-7C96" },
-      { label: "Storage", value: "1.78 TB SSD" },
-      { label: "OS", value: "Windows 64-bit" },
+      { label: "Storage", value: "2 TB SSD" },
+      { label: "OS", value: "Windows 11" },
     ],
     fallbackProjects: [
       {
