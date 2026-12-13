@@ -17,6 +17,8 @@
       '<svg class="link-btn__icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.27 5.33C17.94 4.71 16.5 4.26 15 4a.09.09 0 0 0-.07.03c-.18.33-.39.76-.53 1.09a16.09 16.09 0 0 0-4.8 0c-.14-.34-.35-.76-.54-1.09c-.01-.02-.04-.03-.07-.03c-1.5.26-2.93.71-4.27 1.33c-.01 0-.02.01-.03.02c-2.72 4.07-3.47 8.03-3.1 11.95c0 .02.01.04.03.05c1.8 1.32 3.53 2.12 5.24 2.65c.03.01.06 0 .07-.02c.4-.55.76-1.13 1.07-1.74c.02-.04 0-.08-.04-.09c-.57-.22-1.11-.48-1.64-.78c-.04-.02-.04-.08-.01-.11c.11-.08.22-.17.33-.25c.02-.02.05-.02.07-.01c3.44 1.57 7.15 1.57 10.55 0c.02-.01.05-.01.07.01c.11.09.22.17.33.26c.04.03.04.09-.01.11c-.52.31-1.07.56-1.64.78c-.04.01-.05.06-.04.09c.32.61.68 1.19 1.07 1.74c.03.01.06.02.09.01c1.72-.53 3.45-1.33 5.25-2.65c.02-.01.03-.03.03-.05c.44-4.53-.73-8.46-3.1-11.95c-.01-.01-.02-.02-.04-.02zM8.52 14.91c-1.03 0-1.89-.95-1.89-2.12s.84-2.12 1.89-2.12c1.06 0 1.9.96 1.89 2.12c0 1.17-.84 2.12-1.89 2.12zm6.97 0c-1.03 0-1.89-.95-1.89-2.12s.84-2.12 1.89-2.12c1.06 0 1.9.96 1.89 2.12c0 1.17-.83 2.12-1.89 2.12z"/></svg>',
     user:
       '<svg class="link-btn__icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>',
+    cpu:
+      '<svg class="link-btn__icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9 3v2H7a2 2 0 0 0-2 2v2H3v2h2v2H3v2h2v2a2 2 0 0 0 2 2h2v2h2v-2h2v2h2v-2h2a2 2 0 0 0 2-2v-2h2v-2h-2v-2h2V9h-2V7a2 2 0 0 0-2-2h-2V3h-2v2h-2V3H9m-2 4h10v10H7V7m2 2v6h6V9H9z"/></svg>',
     link:
       '<svg class="link-btn__icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"/></svg>',
     arrow:
@@ -38,12 +40,15 @@
   const cardGlow = document.getElementById("cardGlow");
   const mainView = document.getElementById("mainView");
   const aboutView = document.getElementById("aboutView");
+  const setupView = document.getElementById("setupView");
   const avatarImg = document.getElementById("avatarImg");
   const statusDot = document.getElementById("statusDot");
   const profileHandle = document.getElementById("profileHandle");
   const verifiedBadge = document.getElementById("verifiedBadge");
   const decoBadge = document.getElementById("decoBadge");
   const profileQuote = document.getElementById("profileQuote");
+  const spainClock = document.getElementById("spainClock");
+  const discordActivity = document.getElementById("discordActivity");
   const linksList = document.getElementById("linksList");
 
   const aboutTitle = document.getElementById("aboutTitle");
@@ -53,6 +58,13 @@
   const aboutMiniHandle = document.getElementById("aboutMiniHandle");
   const closeAboutBtn = document.getElementById("closeAboutBtn");
 
+  const setupTitle = document.getElementById("setupTitle");
+  const setupBadge = document.getElementById("setupBadge");
+  const specsGrid = document.getElementById("specsGrid");
+  const projectsList = document.getElementById("projectsList");
+  const setupMiniHandle = document.getElementById("setupMiniHandle");
+  const closeSetupBtn = document.getElementById("closeSetupBtn");
+
   const toastEl = document.getElementById("toast");
 
   // Reproductor
@@ -60,7 +72,9 @@
   const trackCover = document.getElementById("trackCover");
   const trackTitle = document.getElementById("trackTitle");
   const trackArtist = document.getElementById("trackArtist");
+  const prevTrackBtn = document.getElementById("prevTrackBtn");
   const playBtn = document.getElementById("playBtn");
+  const nextTrackBtn = document.getElementById("nextTrackBtn");
   const muteBtn = document.getElementById("muteBtn");
   const volumeSlider = document.getElementById("volumeSlider");
   const progressSlider = document.getElementById("progressSlider");
@@ -103,6 +117,7 @@
     if (p.handle) {
       profileHandle.textContent = p.handle;
       aboutMiniHandle.textContent = p.handle;
+      if (setupMiniHandle) setupMiniHandle.textContent = p.handle;
       avatarImg.alt = `Avatar de ${p.handle}`;
     }
     if (p.quote) {
@@ -195,20 +210,127 @@
       aboutSections.appendChild(sec);
     }
 
+    // Setup & Projects
+    const s = cfg.setup || {};
+    if (setupTitle && s.title) setupTitle.textContent = s.title;
+    if (setupBadge && s.badge) setupBadge.textContent = s.badge;
+    if (specsGrid) {
+      specsGrid.innerHTML = (s.specs || [])
+        .map(
+          (item) => `
+          <div class="who-item">
+            <span class="who-item__label">${escapeHtml(item.label)}</span>
+            <span class="who-item__value">${escapeHtml(item.value)}</span>
+          </div>`
+        )
+        .join("");
+    }
+    renderProjects(s.fallbackProjects || []);
+
     // Enlaces
     renderLinks(cfg.links || []);
 
-    // Música
-    const m = cfg.music || {};
-    if (m.title) {
-      trackTitle.textContent = m.title;
-      trackTitle.title = m.title;
+    // Música (playlist o track único)
+    loadTrack(currentTrackIndex, false);
+  }
+
+  function renderProjects(items) {
+    if (!projectsList) return;
+    projectsList.innerHTML = items
+      .map(
+        (repo) => `
+        <a class="project-card" href="${escapeHtml(repo.url || "#")}" target="_blank" rel="noopener noreferrer">
+          <div class="project-card__top">
+            <span class="project-card__name">${escapeHtml(repo.name)}</span>
+            ${repo.language ? `<span class="project-card__lang">${escapeHtml(repo.language)}</span>` : ""}
+          </div>
+          ${repo.description ? `<p class="project-card__desc">${escapeHtml(repo.description)}</p>` : ""}
+        </a>`
+      )
+      .join("");
+  }
+
+  let githubLoaded = false;
+  async function loadGithubRepos() {
+    if (githubLoaded) return;
+    const user = cfg.setup?.githubUser;
+    if (!user) return;
+    githubLoaded = true;
+    try {
+      const res = await fetch(`https://api.github.com/users/${encodeURIComponent(user)}/repos?sort=updated&per_page=4`);
+      if (!res.ok) return;
+      const repos = await res.json();
+      if (!Array.isArray(repos) || repos.length === 0) return;
+      const mapped = repos
+        .filter((r) => !r.fork)
+        .slice(0, 3)
+        .map((r) => ({
+          name: r.name,
+          description: r.description || "Repository on GitHub",
+          language: r.language || "Repo",
+          url: r.html_url,
+        }));
+      if (mapped.length > 0) renderProjects(mapped);
+    } catch {
+      // Mantiene fallbackProjects si falla la red
     }
-    if (m.artist) {
-      trackArtist.textContent = m.artist;
-      trackArtist.title = m.artist;
+  }
+
+  function updateSpainClock() {
+    const tz = cfg.profile?.timezone || "Europe/Madrid";
+    const loc = cfg.profile?.locationLabel || "Spain";
+    try {
+      const timeStr = new Intl.DateTimeFormat("es-ES", {
+        timeZone: tz,
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false,
+      }).format(new Date());
+      if (spainClock) spainClock.textContent = `${loc} · ${timeStr}`;
+      if (aboutLocation) aboutLocation.textContent = `${loc} · ${timeStr}`;
+    } catch {
+      if (spainClock) spainClock.textContent = loc;
     }
-    if (m.cover) trackCover.src = m.cover;
+  }
+
+  async function refreshLanyardStatus() {
+    const uid = cfg.profile?.discordUserId;
+    if (!uid || document.hidden) return;
+    try {
+      const res = await fetch(`https://api.lanyard.rest/v1/users/${encodeURIComponent(uid)}`);
+      if (!res.ok) return;
+      const json = await res.json();
+      const data = json?.data;
+      if (!data) return;
+
+      const status = data.discord_status || "offline";
+      statusDot.classList.remove("is-online", "is-idle", "is-dnd", "is-offline");
+      statusDot.classList.add(`is-${status}`);
+      const labels = {
+        online: "Discord: Online",
+        idle: "Discord: Idle",
+        dnd: "Discord: Do Not Disturb",
+        offline: "Discord: Offline",
+      };
+      statusDot.title = labels[status] || "Discord";
+
+      const game = Array.isArray(data.activities)
+        ? data.activities.find((a) => a.type === 0 && a.name)
+        : null;
+      if (discordActivity) {
+        if (game) {
+          discordActivity.textContent = `Playing ${game.name}`;
+          discordActivity.classList.remove("is-hidden");
+        } else if (data.listening_to_spotify && data.spotify?.song) {
+          discordActivity.textContent = `Spotify: ${data.spotify.song}`;
+          discordActivity.classList.remove("is-hidden");
+        } else {
+          discordActivity.classList.add("is-hidden");
+        }
+      }
+    } catch {
+      // Silencioso si aún no está conectado a Lanyard
+    }
   }
 
   function renderLinks(links) {
@@ -264,7 +386,13 @@
             <span class="link-btn__content">${iconHtml}<span>${escapeHtml(item.label)}</span></span>
             <span class="link-btn__trail">${ICONS.chevron}</span>
           `;
-          btn.addEventListener("click", () => toggleAbout(true));
+          btn.addEventListener("click", () => togglePanel("about", true));
+        } else if (item.type === "setup") {
+          btn.innerHTML = `
+            <span class="link-btn__content">${iconHtml}<span>${escapeHtml(item.label)}</span></span>
+            <span class="link-btn__trail">${ICONS.chevron}</span>
+          `;
+          btn.addEventListener("click", () => togglePanel("setup", true));
         }
 
         el = btn;
@@ -284,28 +412,42 @@
       .replace(/"/g, "&quot;");
   }
 
-  function toggleAbout(open) {
-    profileCard.classList.toggle("is-about", open);
-    mainView.setAttribute("aria-hidden", String(open));
-    aboutView.setAttribute("aria-hidden", String(!open));
-    if (open) {
-      closeAboutBtn.focus();
+  function togglePanel(panel, open) {
+    const showAbout = panel === "about" && open;
+    const showSetup = panel === "setup" && open;
+    profileCard.classList.toggle("is-about", showAbout);
+    profileCard.classList.toggle("is-setup", showSetup);
+    mainView.setAttribute("aria-hidden", String(showAbout || showSetup));
+    aboutView.setAttribute("aria-hidden", String(!showAbout));
+    if (setupView) setupView.setAttribute("aria-hidden", String(!showSetup));
+    if (showAbout) closeAboutBtn.focus();
+    if (showSetup) {
+      loadGithubRepos();
+      if (closeSetupBtn) closeSetupBtn.focus();
     }
   }
 
-  closeAboutBtn.addEventListener("click", () => toggleAbout(false));
+  closeAboutBtn.addEventListener("click", () => togglePanel("about", false));
+  if (closeSetupBtn) {
+    closeSetupBtn.addEventListener("click", () => togglePanel("setup", false));
+  }
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && profileCard.classList.contains("is-about")) {
-      toggleAbout(false);
+    if (e.key === "Escape") {
+      if (profileCard.classList.contains("is-about")) togglePanel("about", false);
+      if (profileCard.classList.contains("is-setup")) togglePanel("setup", false);
     }
   });
 
   /* ==========================================================================
-     Reproductor musical (MP3 real o sintetizador ambiental suave si no hay MP3)
+     Reproductor musical con mini playlist (MP3 real o piano realista)
      ========================================================================== */
-  const musicCfg = cfg.music || {};
-  const hasRealAudio = Boolean(musicCfg.audioSrc);
-  const fallbackDuration = Number(musicCfg.fallbackDurationSeconds) || 158;
+  const playlist =
+    Array.isArray(cfg.playlist) && cfg.playlist.length > 0
+      ? cfg.playlist
+      : [cfg.music || {}];
+  let currentTrackIndex = 0;
+  let hasRealAudio = false;
+  let fallbackDuration = 158;
 
   let isPlaying = false;
   let isMuted = false;
@@ -314,7 +456,7 @@
   let simTime = 0;
   let simTimer = null;
 
-  // Sintetizador acústico de piano (Moonlight Sonata Op. 27 No. 2) si no hay MP3 cargado
+  // Sintetizador acústico de piano si la pista no tiene MP3
   let audioCtx = null;
   let ambientGain = null;
   let convolverNode = null;
@@ -324,12 +466,12 @@
 
   const NOTE_HZ = {
     F1: 43.65, Fs1: 46.25, Gs1: 51.91, A1: 55.0, B1: 61.74,
-    C2: 65.41, Cs2: 69.3, Fs2: 92.5, Gs2: 103.83, A2: 110.0, B2: 123.47,
-    C3: 130.81, Cs3: 138.59, E3: 164.81, Fs3: 185.0, Gs3: 207.65, A3: 220.0, B3: 246.94,
-    C4: 261.63, Cs4: 277.18, D4: 293.66, Ds4: 311.13, E4: 329.63, Fs4: 369.99, Gs4: 415.3, A4: 440.0,
+    C2: 65.41, Cs2: 69.3, D2: 73.42, Eb2: 77.78, Fs2: 92.5, G2: 98.0, Gs2: 103.83, A2: 110.0, Bb2: 116.54, B2: 123.47,
+    C3: 130.81, Cs3: 138.59, D3: 146.83, Eb3: 155.56, E3: 164.81, F3: 174.61, Fs3: 185.0, G3: 196.0, Gs3: 207.65, A3: 220.0, Bb3: 233.08, B3: 246.94,
+    C4: 261.63, Cs4: 277.18, D4: 293.66, Ds4: 311.13, Eb4: 311.13, E4: 329.63, F4: 349.23, Fs4: 369.99, G4: 392.0, Gs4: 415.3, A4: 440.0, Bb4: 466.16,
   };
 
-  // Compases 1-8 del primer movimiento (tresillos de corchea + bajo + melodía)
+  // Compases 1-8 de Moonlight Sonata
   const MOONLIGHT_BARS = [
     { bass: ["Cs2", "Cs3"], arp: ["Gs3", "Cs4", "E4", "Gs3", "Cs4", "E4", "Gs3", "Cs4", "E4", "Gs3", "Cs4", "E4"], mel: {} },
     { bass: ["B1", "B2"], arp: ["Gs3", "Cs4", "E4", "Gs3", "Cs4", "E4", "Gs3", "Cs4", "E4", "Gs3", "Cs4", "E4"], mel: {} },
@@ -340,6 +482,32 @@
     { bass: ["Cs2", "Cs3"], bassMid: ["Fs1", "Fs2"], arp: ["Gs3", "Cs4", "E4", "Gs3", "Cs4", "E4", "A3", "Cs4", "Fs4", "A3", "Cs4", "Fs4"], mel: { 0: ["A4", 2.4], 6: ["A4", 2.4] } },
     { bass: ["B1", "B2"], arp: ["Gs3", "B3", "E4", "Gs3", "B3", "E4", "Gs3", "B3", "Ds4", "Gs3", "B3", "Ds4"], mel: { 0: ["Gs4", 3.4], 9: ["Fs4", 1.5] } },
   ];
+
+  // Gymnopédie No. 1 (3/4, pasos de 680ms)
+  const GYMNOPEDIE_BARS = [
+    { bass: ["G2"], chord: ["B3", "D4", "Fs4"], mel: null },
+    { bass: ["D2"], chord: ["A3", "Cs4", "Fs4"], mel: null },
+    { bass: ["G2"], chord: ["B3", "D4", "Fs4"], mel: null },
+    { bass: ["D2"], chord: ["A3", "Cs4", "Fs4"], mel: null },
+    { bass: ["G2"], chord: ["B3", "D4", "Fs4"], mel: { 1: ["Fs4", 1.8], 2: ["A4", 1.8] } },
+    { bass: ["D2"], chord: ["A3", "Cs4", "Fs4"], mel: { 0: ["G4", 1.8], 1: ["Fs4", 1.8], 2: ["Cs4", 1.8] } },
+    { bass: ["G2"], chord: ["B3", "D4", "Fs4"], mel: { 0: ["B3", 1.8], 1: ["Cs4", 1.8], 2: ["D4", 2.2] } },
+    { bass: ["D2"], chord: ["A3", "Cs4", "Fs4"], mel: { 0: ["A3", 3.4] } },
+  ];
+
+  // Nocturne Op. 9 No. 2 (12/8 suave, pasos de 430ms)
+  const NOCTURNE_BARS = [
+    { bass: ["Eb2"], arp: ["G3", "Bb3", "Eb4", "G3", "Bb3", "Eb4", "Bb2", "G3", "Bb3", "Eb4", "G3", "Bb3"], mel: { 0: ["Bb3", 1.4], 2: ["G4", 3.2], 11: ["F4", 0.9] } },
+    { bass: ["Bb2"], arp: ["G3", "Bb3", "Eb4", "G3", "Bb3", "Eb4", "F3", "Bb3", "D4", "F3", "Bb3", "D4"], mel: { 0: ["G4", 1.8], 3: ["F4", 1.5], 6: ["Eb4", 2.8] } },
+    { bass: ["G2"], arp: ["Eb3", "Bb3", "Eb4", "Eb3", "Bb3", "Eb4", "C3", "G3", "C4", "Eb4", "G3", "C4"], mel: { 0: ["C4", 2.4], 6: ["G4", 2.4], 11: ["F4", 0.9] } },
+    { bass: ["F2"], arp: ["C3", "A3", "Eb4", "Bb2", "F3", "D4", "Eb3", "G3", "Bb3", "Eb4", "G3", "Bb3"], mel: { 0: ["Eb4", 2.2], 3: ["D4", 2.2], 6: ["Eb4", 3.2] } },
+  ];
+
+  const SYNTH_TRACKS = {
+    moonlight: { type: "arp12", bars: MOONLIGHT_BARS, stepMs: 395 },
+    gymnopedie: { type: "waltz3", bars: GYMNOPEDIE_BARS, stepMs: 680 },
+    nocturne: { type: "arp12", bars: NOCTURNE_BARS, stepMs: 430 },
+  };
 
   // Impulso de sala de madera cálida (reverb estéreo real sin ecos metálicos)
   function createPianoImpulse(ctx, seconds) {
@@ -526,9 +694,29 @@
     wetGain.connect(comp);
     comp.connect(audioCtx.destination);
 
+    const track = playlist[currentTrackIndex] || {};
+    const trackDef = SYNTH_TRACKS[track.synthId] || SYNTH_TRACKS.moonlight;
+
     stepIndex = 0;
     const triggerStep = () => {
-      const bar = MOONLIGHT_BARS[Math.floor(stepIndex / 12) % MOONLIGHT_BARS.length];
+      if (trackDef.type === "waltz3") {
+        const bar = trackDef.bars[Math.floor(stepIndex / 3) % trackDef.bars.length];
+        const beat = stepIndex % 3;
+        if (beat === 0 && bar.bass) {
+          bar.bass.forEach((n) => playPianoNote(NOTE_HZ[n], 3.4, 0.145, true));
+        }
+        if (beat === 1 && bar.chord) {
+          bar.chord.forEach((n) => playPianoNote(NOTE_HZ[n], 2.2, 0.068, false));
+        }
+        if (bar.mel && bar.mel[beat]) {
+          const m = bar.mel[beat];
+          playPianoNote(NOTE_HZ[m[0]], m[1], 0.15, true);
+        }
+        stepIndex += 1;
+        return;
+      }
+
+      const bar = trackDef.bars[Math.floor(stepIndex / 12) % trackDef.bars.length];
       const beatStep = stepIndex % 12;
 
       if (beatStep === 0 && bar.bass) {
@@ -550,7 +738,7 @@
     };
 
     triggerStep();
-    noteTimer = setInterval(triggerStep, 395);
+    noteTimer = setInterval(triggerStep, trackDef.stepMs);
   }
 
   function stopAmbientSynth() {
@@ -585,17 +773,55 @@
     playerCard.classList.toggle("is-playing", playing);
   }
 
-  if (hasRealAudio) {
-    audioEl.src = musicCfg.audioSrc;
-    audioEl.loop = true;
-    audioEl.addEventListener("loadedmetadata", () => {
-      updateSliderUI(0, audioEl.duration || fallbackDuration);
-    });
-    audioEl.addEventListener("timeupdate", () => {
-      updateSliderUI(audioEl.currentTime, audioEl.duration || fallbackDuration);
-    });
-  } else {
-    updateSliderUI(simTime, fallbackDuration);
+  audioEl.addEventListener("loadedmetadata", () => {
+    if (hasRealAudio) updateSliderUI(0, audioEl.duration || fallbackDuration);
+  });
+  audioEl.addEventListener("timeupdate", () => {
+    if (hasRealAudio) updateSliderUI(audioEl.currentTime, audioEl.duration || fallbackDuration);
+  });
+  audioEl.addEventListener("ended", () => {
+    if (playlist.length > 1) {
+      loadTrack(currentTrackIndex + 1, true);
+    }
+  });
+
+  function loadTrack(index, autoplay) {
+    currentTrackIndex = ((index % playlist.length) + playlist.length) % playlist.length;
+    const track = playlist[currentTrackIndex] || {};
+
+    hasRealAudio = Boolean(track.audioSrc);
+    fallbackDuration = Number(track.fallbackDurationSeconds) || 180;
+    simTime = 0;
+
+    if (track.title) {
+      trackTitle.textContent = track.title;
+      trackTitle.title = track.title;
+    }
+    if (track.artist) {
+      trackArtist.textContent = track.artist;
+      trackArtist.title = track.artist;
+    }
+    if (track.cover) trackCover.src = track.cover;
+
+    clearInterval(simTimer);
+    stopAmbientSynth();
+    audioEl.pause();
+
+    if (hasRealAudio) {
+      audioEl.src = track.audioSrc;
+      audioEl.loop = playlist.length === 1;
+      audioEl.muted = isMuted || volume === 0;
+      audioEl.volume = volume;
+    } else {
+      audioEl.removeAttribute("src");
+    }
+
+    updateSliderUI(0, fallbackDuration);
+    setPlayingState(false);
+
+    if (autoplay) {
+      startMusic();
+    }
   }
 
   async function startMusic() {
@@ -649,6 +875,17 @@
       pauseMusic();
     }
   });
+
+  if (prevTrackBtn) {
+    prevTrackBtn.addEventListener("click", () => {
+      loadTrack(currentTrackIndex - 1, isPlaying);
+    });
+  }
+  if (nextTrackBtn) {
+    nextTrackBtn.addEventListener("click", () => {
+      loadTrack(currentTrackIndex + 1, isPlaying);
+    });
+  }
 
   function applyVolumeUI() {
     const effective = isMuted ? 0 : volume;
@@ -812,7 +1049,10 @@
           e.clientY >= cardRect.top &&
           e.clientY <= cardRect.bottom;
 
-        const aboutDamp = profileCard.classList.contains("is-about") ? 0.35 : 1;
+        const aboutDamp =
+          profileCard.classList.contains("is-about") || profileCard.classList.contains("is-setup")
+            ? 0.35
+            : 1;
 
         if (insideCard) {
           const lx = e.clientX - cardRect.left;
@@ -884,6 +1124,7 @@
 
     let w = 0;
     let h = 0;
+    let dirtyBox = null;
 
     function resize() {
       w = canvas.width = window.innerWidth;
@@ -896,7 +1137,6 @@
     let prevX = -1;
     let prevY = -1;
     let rafId = null;
-    let dirtyBox = null;
     const MAX_AGE_MS = 320;
     const MAX_POINTS = 26;
     const trail = [];
@@ -1122,6 +1362,10 @@
   }
 
   applyConfig();
+  updateSpainClock();
+  setInterval(updateSpainClock, 15000);
+  refreshLanyardStatus();
+  setInterval(refreshLanyardStatus, 45000);
   initParticles();
   initStarCursor();
 })();

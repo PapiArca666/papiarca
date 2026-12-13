@@ -2,8 +2,7 @@
  * ============================================================================
  * CONFIGURACIÓN PERSONAL DE TU PÁGINA
  * ============================================================================
- * Edita aquí tu nombre, frase, enlaces, descripción "About Me" y canción.
- * No necesitas modificar index.html ni styles.css para cambiar tus datos.
+ * Edita aquí tu nombre, frase, enlaces, descripción "About Me", setup y música.
  */
 window.PAGE_CONFIG = {
   // Título de la pestaña del navegador
@@ -16,6 +15,9 @@ window.PAGE_CONFIG = {
     badgeEmoji: "✦", // Puedes cambiarlo por "🪐", "🎧", "🫧" o dejarlo ""
     statusActive: true, // Punto de estado junto al nombre
     statusTooltip: "Online",
+    discordUserId: "777245085803741274", // Estado en vivo con Lanyard (discord.gg/lanyard)
+    timezone: "Europe/Madrid",
+    locationLabel: "Spain",
     quote: "I don't want to be the hero...",
     avatar: "assets/avatar.jpg",
     background: "",
@@ -23,7 +25,7 @@ window.PAGE_CONFIG = {
   },
 
   // Lista de enlaces principales
-  // Tipos soportados: "link" (abre URL) | "copy" (copia texto) | "about" (abre panel About Me)
+  // Tipos: "link" | "copy" | "about" | "setup"
   links: [
     {
       type: "link",
@@ -36,6 +38,11 @@ window.PAGE_CONFIG = {
       label: "Discord",
       url: "https://discord.com/users/777245085803741274",
       icon: "discord",
+    },
+    {
+      type: "setup",
+      label: "Setup & Projects",
+      icon: "cpu",
     },
     {
       type: "about",
@@ -65,16 +72,57 @@ window.PAGE_CONFIG = {
     extraInfo: "dms are always open, feel free to dm anywhere!",
   },
 
-  // Reproductor de música inferior
-  // Si añades un archivo MP3 real (ej. "assets/none.mp3") en audioSrc, se reproducirá ese audio.
-  // Si lo dejas vacío (""), al pulsar Play sonará un sintetizador ambiental lo-fi muy suave.
-  music: {
-    title: 'Piano Sonata No. 14 in C Sharp Minor Op. 27 No 2. "Moonlight Sonata"',
-    artist: "Ludwig van Beethoven",
-    cover: "assets/cover-moonlight.svg", // Puedes cambiarlo por otra portada, ej. "assets/cover.jpg"
-    audioSrc: "assets/beethoven.mp3",
-    fallbackDurationSeconds: 336, // 5:36 si no hay archivo MP3 cargado
+  // Panel "Setup & Projects"
+  setup: {
+    title: "Setup & Projects",
+    badge: "PC Build",
+    githubUser: "PapiArca666",
+    specs: [
+      { label: "CPU", value: "Ryzen 7 5800X (8C)" },
+      { label: "GPU", value: "Radeon RX 9060 XT 16GB" },
+      { label: "RAM", value: "32 GB · 3200 MHz" },
+      { label: "Board", value: "MSI MS-7C96" },
+      { label: "Storage", value: "1.78 TB SSD" },
+      { label: "OS", value: "Windows 64-bit" },
+    ],
+    fallbackProjects: [
+      {
+        name: "papiarca",
+        description: "Personal glassmorphism link-in-bio page with custom audio & canvas effects.",
+        language: "HTML / JS",
+        url: "https://github.com/PapiArca666/papiarca",
+      },
+    ],
   },
+
+  // Mini playlist del reproductor inferior
+  // Si añades un archivo MP3 real en audioSrc, sonará ese archivo en lugar del piano sintetizado.
+  playlist: [
+    {
+      title: 'Piano Sonata No. 14 in C Sharp Minor Op. 27 No 2. "Moonlight Sonata"',
+      artist: "Ludwig van Beethoven",
+      cover: "assets/cover-moonlight.svg",
+      audioSrc: "assets/beethoven.mp3",
+      synthId: "moonlight",
+      fallbackDurationSeconds: 336,
+    },
+    {
+      title: "Gymnopédie No. 1",
+      artist: "Erik Satie",
+      cover: "assets/cover-moonlight.svg",
+      audioSrc: "",
+      synthId: "gymnopedie",
+      fallbackDurationSeconds: 212,
+    },
+    {
+      title: "Nocturne in E-flat Major, Op. 9 No. 2",
+      artist: "Frédéric Chopin",
+      cover: "assets/cover-moonlight.svg",
+      audioSrc: "",
+      synthId: "nocturne",
+      fallbackDurationSeconds: 272,
+    },
+  ],
 
   // Efectos visuales sutiles
   effects: {
