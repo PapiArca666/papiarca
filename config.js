@@ -109,7 +109,7 @@ window.PAGE_CONFIG = {
     {
       title: "Unravel [Piano]",
       artist: "Tokyo Ghoul OP",
-      cover: "assets/cover-moonlight.svg",
+      cover: "assets/unravelcover.jpg",
       audioSrc: "assets/Unravel.mp3",
       synthId: "gymnopedie",
       fallbackDurationSeconds: 212,
@@ -117,7 +117,7 @@ window.PAGE_CONFIG = {
     {
       title: "in the pool",
       artist: "The Dreamer Piano",
-      cover: "assets/cover-moonlight.svg",
+      cover: "assets/inthepoolcover.jpg",
       audioSrc: "assets/inthepool.mp3",
       synthId: "nocturne",
       fallbackDurationSeconds: 272,
