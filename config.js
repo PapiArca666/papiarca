@@ -101,7 +101,7 @@ window.PAGE_CONFIG = {
     {
       title: 'Piano Sonata No. 14 in C Sharp Minor Op. 27 No 2. "Moonlight Sonata"',
       artist: "Ludwig van Beethoven",
-      cover: "assets/cover-moonlight.svg",
+      cover: "assets/moonlightcover.jpg",
       audioSrc: "assets/beethoven.mp3",
       synthId: "moonlight",
       fallbackDurationSeconds: 336,
