@@ -107,8 +107,8 @@ window.PAGE_CONFIG = {
       fallbackDurationSeconds: 212,
     },
     {
-      title: "in the pool",
-      artist: "The Dreamer Piano",
+      title: "Manhattan 2",
+      artist: "HADES66",
       cover: "assets/manhattan.jpg",
       audioSrc: "assets/hades2.m4a",
       synthId: "nocturne",
