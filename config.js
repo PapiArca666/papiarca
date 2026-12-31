@@ -18,7 +18,7 @@ window.PAGE_CONFIG = {
     discordUserId: "777245085803741274", // Estado en vivo con Lanyard (discord.gg/lanyard)
     timezone: "Europe/Madrid",
     locationLabel: "Spain",
-    quote: "I don't want to be the hero...",
+    quote: "Como tu ninguna y como yo no hay otro...",
     avatar: "assets/avatar.jpg",
     background: "",
     backgroundVideo: "assets/videoplayback.mp4", // Deja "" si prefieres solo imagen de fondo
