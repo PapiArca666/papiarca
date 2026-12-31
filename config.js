@@ -21,7 +21,7 @@ window.PAGE_CONFIG = {
     quote: "I don't want to be the hero...",
     avatar: "assets/avatar.jpg",
     background: "",
-    backgroundVideo: "assets/bg-video.mp4", // Deja "" si prefieres solo imagen de fondo
+    backgroundVideo: "assets/videoplayback.mp4", // Deja "" si prefieres solo imagen de fondo
   },
 
   // Lista de enlaces principales
@@ -99,26 +99,18 @@ window.PAGE_CONFIG = {
   // Si añades un archivo MP3 real en audioSrc, sonará ese archivo en lugar del piano sintetizado.
   playlist: [
     {
-      title: 'Piano Sonata No. 14 in C Sharp Minor Op. 27 No 2. "Moonlight Sonata"',
-      artist: "Ludwig van Beethoven",
-      cover: "assets/moonlightcover.jpg",
-      audioSrc: "assets/beethoven.mp3",
-      synthId: "moonlight",
-      fallbackDurationSeconds: 336,
-    },
-    {
-      title: "Unravel [Piano]",
-      artist: "Tokyo Ghoul OP",
-      cover: "assets/unravelcover.jpg",
-      audioSrc: "assets/Unravel.mp3",
+      title: "LNMLDM",
+      artist: "HADES66",
+      cover: "assets/lmnld.jpg",
+      audioSrc: "assets/hades1.mp3",
       synthId: "gymnopedie",
       fallbackDurationSeconds: 212,
     },
     {
       title: "in the pool",
       artist: "The Dreamer Piano",
-      cover: "assets/inthepoolcover.jpg",
-      audioSrc: "assets/inthepool.mp3",
+      cover: "assets/manhattan.jpg",
+      audioSrc: "assets/hades2.m4a",
       synthId: "nocturne",
       fallbackDurationSeconds: 272,
     },
