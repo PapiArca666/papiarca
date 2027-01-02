@@ -1,18 +1,18 @@
 :root {
-  --bg-deep: #12111d;
-  --bg-dusk: #2a243d;
-  --card-bg: rgba(34, 33, 48, 0.52);
+  --bg-deep: #0b0b0d;
+  --bg-dusk: #16161a;
+  --card-bg: rgba(14, 14, 17, 0.72);
   --card-border: rgba(255, 255, 255, 0.14);
   --card-highlight: rgba(255, 255, 255, 0.08);
-  --btn-bg: rgba(255, 255, 255, 0.055);
-  --btn-bg-hover: rgba(255, 255, 255, 0.115);
-  --btn-border: rgba(255, 255, 255, 0.085);
-  --btn-border-hover: rgba(255, 255, 255, 0.22);
-  --text-main: #f4f3fa;
-  --text-soft: rgba(244, 243, 250, 0.72);
-  --text-muted: rgba(244, 243, 250, 0.46);
-  --accent-pink: #f08cc8;
-  --accent-lavender: #a9a4f8;
+  --btn-bg: rgba(255, 255, 255, 0.06);
+  --btn-bg-hover: rgba(255, 255, 255, 0.12);
+  --btn-border: rgba(255, 255, 255, 0.09);
+  --btn-border-hover: rgba(255, 255, 255, 0.24);
+  --text-main: #f4f4f6;
+  --text-soft: rgba(244, 244, 246, 0.74);
+  --text-muted: rgba(244, 244, 246, 0.48);
+  --accent-pink: #f4f4f6;
+  --accent-lavender: #d4d4dc;
   --status-red: #f25c66;
   --radius-card: 24px;
   --radius-btn: 14px;
@@ -41,14 +41,14 @@ body {
 
 @media (pointer: fine) {
   body.has-star-cursor {
-    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='8.5' fill='%23b5acff' fill-opacity='0.22'/%3E%3Ccircle cx='12' cy='12' r='4.5' fill='%23ffffff' stroke='%23a9a4f8' stroke-width='1.1'/%3E%3C/svg%3E") 12 12, auto;
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='8.5' fill='%23ffffff' fill-opacity='0.18'/%3E%3Ccircle cx='12' cy='12' r='4.3' fill='%23ffffff' stroke='%23d4d4dc' stroke-width='1.1'/%3E%3C/svg%3E") 12 12, auto;
   }
 
   body.has-star-cursor a,
   body.has-star-cursor button,
   body.has-star-cursor input,
   body.has-star-cursor [role="button"] {
-    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='9.5' fill='%23f08cc8' fill-opacity='0.28'/%3E%3Ccircle cx='12' cy='12' r='5' fill='%23ffffff' stroke='%23f08cc8' stroke-width='1.2'/%3E%3C/svg%3E") 12 12, pointer;
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='9.5' fill='%23ffffff' fill-opacity='0.28'/%3E%3Ccircle cx='12' cy='12' r='5' fill='%23ffffff' stroke='%23ffffff' stroke-width='1.2'/%3E%3C/svg%3E") 12 12, pointer;
   }
 }
 
@@ -98,26 +98,14 @@ body {
   opacity: 1;
 }
 
-.backdrop-gradient {
+.backdrop-scrim {
   position: absolute;
   inset: 0;
-  background:
-    radial-gradient(circle at 22% 24%, rgba(169, 164, 248, 0.14), transparent 52%),
-    radial-gradient(circle at 80% 72%, rgba(240, 140, 200, 0.11), transparent 48%),
-    linear-gradient(160deg, rgba(16, 15, 28, 0.46) 0%, rgba(12, 11, 22, 0.62) 100%);
-}
-
-.particles-canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-
-.backdrop-vignette {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(circle at center, transparent 42%, rgba(10, 9, 18, 0.55) 100%);
+  background: radial-gradient(
+    circle at center,
+    rgba(0, 0, 0, 0.2) 0%,
+    rgba(0, 0, 0, 0.45) 100%
+  );
 }
 
 @keyframes gentleDrift {
@@ -155,8 +143,8 @@ body {
   font-weight: 500;
   letter-spacing: 0.22em;
   text-transform: lowercase;
-  color: rgba(244, 243, 250, 0.88);
-  text-shadow: 0 0 18px rgba(169, 164, 248, 0.45);
+  color: rgba(244, 244, 246, 0.9);
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.75);
   padding: 12px 22px;
   border-radius: 999px;
   transition: transform 0.25s ease, color 0.25s ease, text-shadow 0.25s ease;
@@ -166,7 +154,7 @@ body {
 .entry-gate:hover .entry-text {
   transform: scale(1.06);
   color: #ffffff;
-  text-shadow: 0 0 24px rgba(240, 140, 200, 0.65);
+  text-shadow: 0 0 20px rgba(255, 255, 255, 0.45);
 }
 
 @keyframes entryPulse {
@@ -208,12 +196,12 @@ body {
   width: 100%;
   max-width: 372px;
   border-radius: var(--radius-card);
-  background: rgba(25, 24, 38, 0.68);
+  background: var(--card-bg);
   border: 1px solid var(--card-border);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   box-shadow:
-    0 24px 54px rgba(7, 6, 16, 0.54),
+    0 24px 54px rgba(0, 0, 0, 0.58),
     inset 0 1px 0 rgba(255, 255, 255, 0.2),
     inset 0 -1px 0 rgba(255, 255, 255, 0.04);
   overflow: hidden;
@@ -223,9 +211,9 @@ body {
 
 .profile-card:hover {
   box-shadow:
-    0 34px 76px rgba(7, 6, 18, 0.68),
-    0 0 32px rgba(169, 164, 248, 0.08),
-    inset 0 1px 0 rgba(255, 255, 255, 0.26),
+    0 34px 76px rgba(0, 0, 0, 0.7),
+    0 0 28px rgba(255, 255, 255, 0.05),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
     inset 0 -1px 0 rgba(255, 255, 255, 0.06);
 }
 
@@ -243,8 +231,8 @@ body {
   transition: opacity 0.3s ease;
   background: radial-gradient(
     circle,
-    rgba(255, 255, 255, 0.13),
-    rgba(169, 164, 248, 0.06) 40%,
+    rgba(255, 255, 255, 0.11),
+    rgba(255, 255, 255, 0.03) 40%,
     transparent 70%
   );
 }
@@ -334,12 +322,12 @@ body {
   position: absolute;
   inset: -3px;
   border-radius: 50%;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.72), rgba(169, 164, 248, 0.55), rgba(240, 140, 200, 0.55));
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.8), rgba(212, 212, 220, 0.45), rgba(255, 255, 255, 0.25));
   padding: 2px;
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
-  box-shadow: 0 0 24px rgba(169, 164, 248, 0.28);
+  box-shadow: 0 0 20px rgba(255, 255, 255, 0.14);
 }
 
 .avatar-img {
@@ -437,8 +425,8 @@ body {
 
 .deco-badge {
   font-size: 0.85rem;
-  color: var(--accent-pink);
-  text-shadow: 0 0 10px rgba(240, 140, 200, 0.5);
+  color: #e4e4ec;
+  text-shadow: 0 0 8px rgba(255, 255, 255, 0.3);
   line-height: 1;
 }
 
@@ -464,9 +452,9 @@ body {
 }
 
 .meta-chip--activity {
-  color: #dcd8ff;
-  background: rgba(169, 164, 248, 0.1);
-  border-color: rgba(169, 164, 248, 0.22);
+  color: #e4e4ec;
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.16);
   max-width: 220px;
   white-space: nowrap;
   overflow: hidden;
@@ -517,8 +505,8 @@ body {
   height: 1.05em;
   margin-left: 2px;
   border-radius: 999px;
-  background: linear-gradient(to bottom, #ffffff, var(--accent-lavender));
-  box-shadow: 0 0 8px rgba(169, 164, 248, 0.85);
+  background: linear-gradient(to bottom, #ffffff, rgba(255, 255, 255, 0.55));
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.65);
   animation: caretBlink 0.75s ease-in-out infinite;
   transition: opacity 0.55s ease;
 }
@@ -655,12 +643,12 @@ body {
   overflow: hidden;
   flex-shrink: 0;
   border: 1px solid rgba(255, 255, 255, 0.14);
-  background: #232036;
+  background: #1a1a1f;
   transition: transform 0.35s ease, box-shadow 0.35s ease;
 }
 
 .player-card.is-playing .cover-wrap {
-  box-shadow: 0 0 16px rgba(169, 164, 248, 0.28);
+  box-shadow: 0 0 14px rgba(255, 255, 255, 0.18);
 }
 
 .cover-img {
@@ -1000,8 +988,8 @@ body {
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--accent-lavender);
-  background: rgba(169, 164, 248, 0.12);
-  border: 1px solid rgba(169, 164, 248, 0.24);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
   padding: 5px 10px;
   border-radius: 999px;
 }
@@ -1099,9 +1087,9 @@ body {
 }
 
 .about-tag--accent {
-  color: #e4e2ff;
-  background: rgba(169, 164, 248, 0.13);
-  border-color: rgba(169, 164, 248, 0.25);
+  color: #f4f4f6;
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.2);
 }
 
 .specs-grid {
@@ -1129,7 +1117,7 @@ body {
 
 .project-card:hover {
   background: rgba(255, 255, 255, 0.095);
-  border-color: rgba(169, 164, 248, 0.3);
+  border-color: rgba(255, 255, 255, 0.26);
   transform: translateY(-1px);
 }
 
@@ -1154,8 +1142,8 @@ body {
   font-size: 0.62rem;
   font-weight: 600;
   color: var(--accent-lavender);
-  background: rgba(169, 164, 248, 0.12);
-  border: 1px solid rgba(169, 164, 248, 0.22);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
   padding: 2px 7px;
   border-radius: 999px;
   flex-shrink: 0;
@@ -1182,8 +1170,8 @@ body {
 }
 
 .about-note--extra {
-  border-color: rgba(240, 140, 200, 0.2);
-  background: rgba(240, 140, 200, 0.06);
+  border-color: rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.075);
 }
 
 .about-footer {

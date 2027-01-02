@@ -439,322 +439,22 @@
   });
 
   /* ==========================================================================
-     Reproductor musical con mini playlist (MP3 real o piano realista)
+     Reproductor musical con mini playlist (<audio> nativo, ligero)
      ========================================================================== */
   const playlist =
     Array.isArray(cfg.playlist) && cfg.playlist.length > 0
       ? cfg.playlist
       : [cfg.music || {}];
   let currentTrackIndex = 0;
-  let hasRealAudio = false;
-  let fallbackDuration = 158;
 
   let isPlaying = false;
   let isMuted = false;
   let volume = 0.65;
   let lastNonZeroVolume = 0.65;
-  let simTime = 0;
-  let simTimer = null;
-
-  // Sintetizador acústico de piano si la pista no tiene MP3
-  let audioCtx = null;
-  let ambientGain = null;
-  let convolverNode = null;
-  let noiseBuffer = null;
-  let noteTimer = null;
-  let stepIndex = 0;
-
-  const NOTE_HZ = {
-    F1: 43.65, Fs1: 46.25, Gs1: 51.91, A1: 55.0, B1: 61.74,
-    C2: 65.41, Cs2: 69.3, D2: 73.42, Eb2: 77.78, Fs2: 92.5, G2: 98.0, Gs2: 103.83, A2: 110.0, Bb2: 116.54, B2: 123.47,
-    C3: 130.81, Cs3: 138.59, D3: 146.83, Eb3: 155.56, E3: 164.81, F3: 174.61, Fs3: 185.0, G3: 196.0, Gs3: 207.65, A3: 220.0, Bb3: 233.08, B3: 246.94,
-    C4: 261.63, Cs4: 277.18, D4: 293.66, Ds4: 311.13, Eb4: 311.13, E4: 329.63, F4: 349.23, Fs4: 369.99, G4: 392.0, Gs4: 415.3, A4: 440.0, Bb4: 466.16,
-  };
-
-  // Compases 1-8 de Moonlight Sonata
-  const MOONLIGHT_BARS = [
-    { bass: ["Cs2", "Cs3"], arp: ["Gs3", "Cs4", "E4", "Gs3", "Cs4", "E4", "Gs3", "Cs4", "E4", "Gs3", "Cs4", "E4"], mel: {} },
-    { bass: ["B1", "B2"], arp: ["Gs3", "Cs4", "E4", "Gs3", "Cs4", "E4", "Gs3", "Cs4", "E4", "Gs3", "Cs4", "E4"], mel: {} },
-    { bass: ["A1", "A2"], bassMid: ["Fs1", "Fs2"], arp: ["A3", "Cs4", "E4", "A3", "Cs4", "E4", "A3", "D4", "Fs4", "A3", "D4", "Fs4"], mel: {} },
-    { bass: ["Gs1", "Gs2"], arp: ["Gs3", "C4", "Fs4", "Gs3", "Cs4", "E4", "Gs3", "Cs4", "Ds4", "Fs3", "C4", "Ds4"], mel: {} },
-    { bass: ["Cs2", "Cs3"], arp: ["E3", "Gs3", "Cs4", "E3", "Gs3", "Cs4", "Gs3", "Cs4", "E4", "Gs3", "Cs4", "E4"], mel: { 9: ["Gs4", 1.25], 11: ["Gs4", 0.65] } },
-    { bass: ["C2", "C3"], arp: ["Gs3", "Ds4", "Fs4", "Gs3", "Ds4", "Fs4", "Gs3", "Ds4", "Fs4", "Gs3", "Ds4", "Fs4"], mel: { 0: ["Gs4", 2.6], 9: ["Gs4", 1.25], 11: ["Gs4", 0.65] } },
-    { bass: ["Cs2", "Cs3"], bassMid: ["Fs1", "Fs2"], arp: ["Gs3", "Cs4", "E4", "Gs3", "Cs4", "E4", "A3", "Cs4", "Fs4", "A3", "Cs4", "Fs4"], mel: { 0: ["A4", 2.4], 6: ["A4", 2.4] } },
-    { bass: ["B1", "B2"], arp: ["Gs3", "B3", "E4", "Gs3", "B3", "E4", "Gs3", "B3", "Ds4", "Gs3", "B3", "Ds4"], mel: { 0: ["Gs4", 3.4], 9: ["Fs4", 1.5] } },
-  ];
-
-  // Gymnopédie No. 1 (3/4, pasos de 680ms)
-  const GYMNOPEDIE_BARS = [
-    { bass: ["G2"], chord: ["B3", "D4", "Fs4"], mel: null },
-    { bass: ["D2"], chord: ["A3", "Cs4", "Fs4"], mel: null },
-    { bass: ["G2"], chord: ["B3", "D4", "Fs4"], mel: null },
-    { bass: ["D2"], chord: ["A3", "Cs4", "Fs4"], mel: null },
-    { bass: ["G2"], chord: ["B3", "D4", "Fs4"], mel: { 1: ["Fs4", 1.8], 2: ["A4", 1.8] } },
-    { bass: ["D2"], chord: ["A3", "Cs4", "Fs4"], mel: { 0: ["G4", 1.8], 1: ["Fs4", 1.8], 2: ["Cs4", 1.8] } },
-    { bass: ["G2"], chord: ["B3", "D4", "Fs4"], mel: { 0: ["B3", 1.8], 1: ["Cs4", 1.8], 2: ["D4", 2.2] } },
-    { bass: ["D2"], chord: ["A3", "Cs4", "Fs4"], mel: { 0: ["A3", 3.4] } },
-  ];
-
-  // Nocturne Op. 9 No. 2 (12/8 suave, pasos de 430ms)
-  const NOCTURNE_BARS = [
-    { bass: ["Eb2"], arp: ["G3", "Bb3", "Eb4", "G3", "Bb3", "Eb4", "Bb2", "G3", "Bb3", "Eb4", "G3", "Bb3"], mel: { 0: ["Bb3", 1.4], 2: ["G4", 3.2], 11: ["F4", 0.9] } },
-    { bass: ["Bb2"], arp: ["G3", "Bb3", "Eb4", "G3", "Bb3", "Eb4", "F3", "Bb3", "D4", "F3", "Bb3", "D4"], mel: { 0: ["G4", 1.8], 3: ["F4", 1.5], 6: ["Eb4", 2.8] } },
-    { bass: ["G2"], arp: ["Eb3", "Bb3", "Eb4", "Eb3", "Bb3", "Eb4", "C3", "G3", "C4", "Eb4", "G3", "C4"], mel: { 0: ["C4", 2.4], 6: ["G4", 2.4], 11: ["F4", 0.9] } },
-    { bass: ["F2"], arp: ["C3", "A3", "Eb4", "Bb2", "F3", "D4", "Eb3", "G3", "Bb3", "Eb4", "G3", "Bb3"], mel: { 0: ["Eb4", 2.2], 3: ["D4", 2.2], 6: ["Eb4", 3.2] } },
-  ];
-
-  const SYNTH_TRACKS = {
-    moonlight: { type: "arp12", bars: MOONLIGHT_BARS, stepMs: 395 },
-    gymnopedie: { type: "waltz3", bars: GYMNOPEDIE_BARS, stepMs: 680 },
-    nocturne: { type: "arp12", bars: NOCTURNE_BARS, stepMs: 430 },
-  };
-
-  // Impulso de sala de madera cálida (reverb estéreo real sin ecos metálicos)
-  function createPianoImpulse(ctx, seconds) {
-    const rate = ctx.sampleRate;
-    const len = Math.floor(rate * seconds);
-    const buffer = ctx.createBuffer(2, len, rate);
-
-    for (let ch = 0; ch < 2; ch += 1) {
-      const data = buffer.getChannelData(ch);
-      let lp = 0;
-      for (let i = 0; i < len; i += 1) {
-        const t = i / len;
-        const env = Math.pow(1 - t, 2.9);
-        const white = Math.random() * 2 - 1;
-        // Filtro pasa-bajos progresivo para simular absorción natural de sala
-        lp = lp * 0.72 + white * 0.28;
-        data[i] = lp * env;
-      }
-    }
-    return buffer;
-  }
-
-  function createNoiseBuffer(ctx) {
-    const len = Math.floor(ctx.sampleRate * 0.03);
-    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
-    const data = buf.getChannelData(0);
-    for (let i = 0; i < len; i += 1) {
-      data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2);
-    }
-    return buf;
-  }
-
-  function playPianoNote(freq, durationSec, peakGain, isAccent) {
-    if (!audioCtx || !ambientGain || !freq) return;
-    const now = audioCtx.currentTime;
-    const velocity = peakGain * (0.95 + Math.random() * 0.1);
-
-    const noteBus = audioCtx.createGain();
-
-    // Filtro dinámico tipo macillo de fieltro: abre brevemente al golpear y se vuelve cálido enseguida
-    const feltFilter = audioCtx.createBiquadFilter();
-    feltFilter.type = "lowpass";
-    const openCutoff = isAccent
-      ? Math.min(3200, freq * 5.2)
-      : Math.min(1850, freq * 3.1);
-    const warmCutoff = isAccent
-      ? Math.min(1550, Math.max(420, freq * 2.4))
-      : Math.min(980, Math.max(320, freq * 1.7));
-
-    feltFilter.frequency.setValueAtTime(openCutoff, now);
-    feltFilter.frequency.exponentialRampToValueAtTime(warmCutoff, now + Math.min(0.45, durationSec * 0.35));
-    feltFilter.Q.value = 0.55;
-
-    noteBus.connect(feltFilter);
-    feltFilter.connect(ambientGain);
-
-    // Envolvente de cuerda real: ataque suave en notas flojas, caída natural en dos tiempos
-    const attack = isAccent ? 0.008 : 0.014;
-    const inharmonicity = freq < 140 ? 0.00022 : 0.00009;
-    const partials = isAccent
-      ? [
-          { mult: 1, gain: 1.0, decayRatio: 1.0 },
-          { mult: 2, gain: 0.36, decayRatio: 0.52 },
-          { mult: 3, gain: 0.14, decayRatio: 0.3 },
-          { mult: 4, gain: 0.055, decayRatio: 0.18 },
-        ]
-      : [
-          { mult: 1, gain: 1.0, decayRatio: 1.0 },
-          { mult: 2, gain: 0.28, decayRatio: 0.46 },
-          { mult: 3, gain: 0.08, decayRatio: 0.24 },
-        ];
-
-    partials.forEach(({ mult, gain: pGain, decayRatio }) => {
-      const pFreq = freq * mult * Math.sqrt(1 + inharmonicity * mult * mult);
-      if (pFreq > 4500) return;
-
-      const osc = audioCtx.createOscillator();
-      const env = audioCtx.createGain();
-      const pDecay = Math.max(0.28, durationSec * decayRatio);
-      const pPeak = Math.max(0.0002, velocity * pGain);
-
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(pFreq, now);
-
-      env.gain.setValueAtTime(0.0001, now);
-      env.gain.linearRampToValueAtTime(pPeak, now + attack);
-      env.gain.exponentialRampToValueAtTime(pPeak * 0.4, now + Math.min(0.28, pDecay * 0.28));
-      env.gain.exponentialRampToValueAtTime(0.0001, now + pDecay);
-
-      osc.connect(env);
-      env.connect(noteBus);
-      osc.start(now);
-      osc.stop(now + pDecay + 0.05);
-
-      // Cuerdas unísono en TODAS las notas (como un piano real de 2-3 cuerdas por tecla)
-      if (mult <= 2) {
-        const oscU = audioCtx.createOscillator();
-        const envU = audioCtx.createGain();
-        const detuneHz = isAccent ? (mult === 1 ? 0.5 : -0.6) : (mult === 1 ? 0.32 : -0.38);
-        oscU.type = "sine";
-        oscU.frequency.setValueAtTime(pFreq + detuneHz, now);
-        envU.gain.setValueAtTime(0.0001, now);
-        envU.gain.linearRampToValueAtTime(pPeak * 0.45, now + attack + 0.002);
-        envU.gain.exponentialRampToValueAtTime(0.0001, now + pDecay);
-        oscU.connect(envU);
-        envU.connect(noteBus);
-        oscU.start(now);
-        oscU.stop(now + pDecay + 0.05);
-      }
-    });
-
-    // Golpe de macillo solo muy sutil en notas acentuadas (evita ruido seco en arpegios suaves)
-    if (noiseBuffer && isAccent) {
-      const hammer = audioCtx.createBufferSource();
-      const bp = audioCtx.createBiquadFilter();
-      const hGain = audioCtx.createGain();
-      hammer.buffer = noiseBuffer;
-      bp.type = "bandpass";
-      bp.frequency.value = Math.min(950, Math.max(180, freq * 1.9));
-      bp.Q.value = 1.6;
-      hGain.gain.setValueAtTime(velocity * 0.08, now);
-      hGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.018);
-      hammer.connect(bp);
-      bp.connect(hGain);
-      hGain.connect(noteBus);
-      hammer.start(now);
-    }
-  }
-
-  function startAmbientSynth() {
-    const AudioContextCtor = window.AudioContext || window.webkitAudioContext;
-    if (!AudioContextCtor) return;
-    if (!audioCtx) {
-      audioCtx = new AudioContextCtor();
-    }
-    if (audioCtx.state === "suspended") {
-      audioCtx.resume();
-    }
-    stopAmbientSynth();
-
-    if (!noiseBuffer) {
-      noiseBuffer = createNoiseBuffer(audioCtx);
-    }
-    if (!convolverNode) {
-      convolverNode = audioCtx.createConvolver();
-      convolverNode.buffer = createPianoImpulse(audioCtx, 1.15);
-    }
-
-    ambientGain = audioCtx.createGain();
-    ambientGain.gain.setValueAtTime(
-      isMuted || volume === 0 ? 0.0001 : Math.max(0.0001, volume * 0.85),
-      audioCtx.currentTime
-    );
-
-    const warmth = audioCtx.createBiquadFilter();
-    warmth.type = "lowshelf";
-    warmth.frequency.value = 260;
-    warmth.gain.value = 3.8;
-
-    const airCut = audioCtx.createBiquadFilter();
-    airCut.type = "lowpass";
-    airCut.frequency.value = 3000;
-    airCut.Q.value = 0.45;
-
-    const comp = audioCtx.createDynamicsCompressor();
-    comp.threshold.value = -16;
-    comp.knee.value = 12;
-    comp.ratio.value = 3.0;
-    comp.attack.value = 0.015;
-    comp.release.value = 0.3;
-
-    const dryGain = audioCtx.createGain();
-    dryGain.gain.value = 0.78;
-
-    const wetGain = audioCtx.createGain();
-    wetGain.gain.value = 0.38;
-
-    ambientGain.connect(warmth);
-    warmth.connect(airCut);
-    airCut.connect(dryGain);
-    dryGain.connect(comp);
-    airCut.connect(convolverNode);
-    convolverNode.connect(wetGain);
-    wetGain.connect(comp);
-    comp.connect(audioCtx.destination);
-
-    const track = playlist[currentTrackIndex] || {};
-    const trackDef = SYNTH_TRACKS[track.synthId] || SYNTH_TRACKS.moonlight;
-
-    stepIndex = 0;
-    const triggerStep = () => {
-      if (trackDef.type === "waltz3") {
-        const bar = trackDef.bars[Math.floor(stepIndex / 3) % trackDef.bars.length];
-        const beat = stepIndex % 3;
-        if (beat === 0 && bar.bass) {
-          bar.bass.forEach((n) => playPianoNote(NOTE_HZ[n], 3.4, 0.145, true));
-        }
-        if (beat === 1 && bar.chord) {
-          bar.chord.forEach((n) => playPianoNote(NOTE_HZ[n], 2.2, 0.068, false));
-        }
-        if (bar.mel && bar.mel[beat]) {
-          const m = bar.mel[beat];
-          playPianoNote(NOTE_HZ[m[0]], m[1], 0.15, true);
-        }
-        stepIndex += 1;
-        return;
-      }
-
-      const bar = trackDef.bars[Math.floor(stepIndex / 12) % trackDef.bars.length];
-      const beatStep = stepIndex % 12;
-
-      if (beatStep === 0 && bar.bass) {
-        bar.bass.forEach((n, idx) => playPianoNote(NOTE_HZ[n], 4.8, idx === 0 ? 0.155 : 0.11, true));
-      }
-      if (beatStep === 6 && bar.bassMid) {
-        bar.bassMid.forEach((n, idx) => playPianoNote(NOTE_HZ[n], 3.1, idx === 0 ? 0.135 : 0.095, true));
-      }
-
-      const arpNote = bar.arp[beatStep];
-      const arpAmp = beatStep % 3 === 0 ? 0.092 : 0.076;
-      playPianoNote(NOTE_HZ[arpNote], 2.35, arpAmp, false);
-
-      const melHit = bar.mel[beatStep];
-      if (melHit) {
-        playPianoNote(NOTE_HZ[melHit[0]], melHit[1] * 1.45, 0.16, true);
-      }
-      stepIndex += 1;
-    };
-
-    triggerStep();
-    noteTimer = setInterval(triggerStep, trackDef.stepMs);
-  }
-
-  function stopAmbientSynth() {
-    clearInterval(noteTimer);
-    noteTimer = null;
-    if (ambientGain && audioCtx) {
-      try {
-        ambientGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.12);
-      } catch {
-        // Ignorar si ya fue cerrado
-      }
-    }
-  }
 
   function formatTime(sec) {
-    const s = Math.max(0, Math.floor(sec));
+    if (!Number.isFinite(sec) || sec < 0) return "0:00";
+    const s = Math.floor(sec);
     const mins = Math.floor(s / 60);
     const secs = s % 60;
     return `${mins}:${secs < 10 ? "0" : ""}${secs}`;
@@ -774,24 +474,22 @@
   }
 
   audioEl.addEventListener("loadedmetadata", () => {
-    if (hasRealAudio) updateSliderUI(0, audioEl.duration || fallbackDuration);
+    updateSliderUI(0, audioEl.duration || 0);
   });
   audioEl.addEventListener("timeupdate", () => {
-    if (hasRealAudio) updateSliderUI(audioEl.currentTime, audioEl.duration || fallbackDuration);
+    updateSliderUI(audioEl.currentTime, audioEl.duration || 0);
   });
   audioEl.addEventListener("ended", () => {
     if (playlist.length > 1) {
       loadTrack(currentTrackIndex + 1, true);
+    } else {
+      setPlayingState(false);
     }
   });
 
   function loadTrack(index, autoplay) {
     currentTrackIndex = ((index % playlist.length) + playlist.length) % playlist.length;
     const track = playlist[currentTrackIndex] || {};
-
-    hasRealAudio = Boolean(track.audioSrc);
-    fallbackDuration = Number(track.fallbackDurationSeconds) || 180;
-    simTime = 0;
 
     if (track.title) {
       trackTitle.textContent = track.title;
@@ -803,11 +501,9 @@
     }
     if (track.cover) trackCover.src = track.cover;
 
-    clearInterval(simTimer);
-    stopAmbientSynth();
     audioEl.pause();
 
-    if (hasRealAudio) {
+    if (track.audioSrc) {
       audioEl.src = track.audioSrc;
       audioEl.loop = playlist.length === 1;
       audioEl.muted = isMuted || volume === 0;
@@ -816,7 +512,7 @@
       audioEl.removeAttribute("src");
     }
 
-    updateSliderUI(0, fallbackDuration);
+    updateSliderUI(0, 0);
     setPlayingState(false);
 
     if (autoplay) {
@@ -825,51 +521,24 @@
   }
 
   async function startMusic() {
-    if (hasRealAudio) {
-      if (audioEl.paused) {
-        try {
-          await audioEl.play();
-          setPlayingState(true);
-        } catch {
-          showToast("No se pudo reproducir el audio");
-        }
+    if (!audioEl.src) return;
+    if (audioEl.paused) {
+      try {
+        await audioEl.play();
+        setPlayingState(true);
+      } catch {
+        showToast("No se pudo reproducir el audio");
       }
-      return;
-    }
-
-    if (!isPlaying) {
-      setPlayingState(true);
-      startAmbientSynth();
-      clearInterval(simTimer);
-      simTimer = setInterval(() => {
-        simTime = (simTime + 1) % fallbackDuration;
-        updateSliderUI(simTime, fallbackDuration);
-      }, 1000);
     }
   }
 
   function pauseMusic() {
-    if (hasRealAudio) {
-      audioEl.pause();
-      setPlayingState(false);
-      return;
-    }
+    audioEl.pause();
     setPlayingState(false);
-    clearInterval(simTimer);
-    stopAmbientSynth();
   }
 
   playBtn.addEventListener("click", async () => {
-    if (hasRealAudio) {
-      if (audioEl.paused) {
-        await startMusic();
-      } else {
-        pauseMusic();
-      }
-      return;
-    }
-
-    if (!isPlaying) {
+    if (audioEl.paused) {
       await startMusic();
     } else {
       pauseMusic();
@@ -895,13 +564,8 @@
     volumeSlider.title = `Volumen: ${pct}%`;
     muteBtn.classList.toggle("is-muted", isMuted || volume === 0);
 
-    if (hasRealAudio) {
-      audioEl.muted = isMuted || volume === 0;
-      audioEl.volume = volume;
-    } else if (ambientGain && audioCtx) {
-      const targetGain = isMuted || volume === 0 ? 0.0001 : Math.max(0.0001, volume * 0.85);
-      ambientGain.gain.setTargetAtTime(targetGain, audioCtx.currentTime, 0.05);
-    }
+    audioEl.muted = isMuted || volume === 0;
+    audioEl.volume = volume;
   }
 
   applyVolumeUI();
@@ -999,12 +663,9 @@
 
   progressSlider.addEventListener("input", () => {
     const pct = Number(progressSlider.value) / 100;
-    if (hasRealAudio && audioEl.duration) {
+    if (audioEl.duration) {
       audioEl.currentTime = pct * audioEl.duration;
       updateSliderUI(audioEl.currentTime, audioEl.duration);
-    } else {
-      simTime = Math.round(pct * fallbackDuration);
-      updateSliderUI(simTime, fallbackDuration);
     }
   });
 
@@ -1237,21 +898,19 @@
           const ageFactor = Math.max(0, 1 - (now - p1.t) / MAX_AGE_MS);
           const posFactor = i / trail.length;
           const alpha = ageFactor * posFactor;
-          const rGlow = Math.round(238 - posFactor * 50);
-          const gGlow = Math.round(145 + posFactor * 45);
 
           ctx.beginPath();
           ctx.moveTo(prevMidX, prevMidY);
           ctx.quadraticCurveTo(p1.x, p1.y, midX, midY);
-          ctx.strokeStyle = `rgba(${rGlow}, ${gGlow}, 255, ${(alpha * 0.26).toFixed(3)})`;
-          ctx.lineWidth = 1.6 + posFactor * 4.8;
+          ctx.strokeStyle = `rgba(220, 220, 232, ${(alpha * 0.24).toFixed(3)})`;
+          ctx.lineWidth = 1.6 + posFactor * 4.4;
           ctx.stroke();
 
           ctx.beginPath();
           ctx.moveTo(prevMidX, prevMidY);
           ctx.quadraticCurveTo(p1.x, p1.y, midX, midY);
-          ctx.strokeStyle = `rgba(248, 244, 255, ${(alpha * 0.88).toFixed(3)})`;
-          ctx.lineWidth = 0.5 + posFactor * 2.1;
+          ctx.strokeStyle = `rgba(255, 255, 255, ${(alpha * 0.88).toFixed(3)})`;
+          ctx.lineWidth = 0.5 + posFactor * 2.0;
           ctx.stroke();
         }
       }
@@ -1271,7 +930,7 @@
         if (sp.y > maxY) maxY = sp.y;
         ctx.beginPath();
         ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(244, 215, 255, ${((1 - age) * 0.68).toFixed(3)})`;
+        ctx.fillStyle = `rgba(255, 255, 255, ${((1 - age) * 0.65).toFixed(3)})`;
         ctx.fill();
       }
 
@@ -1295,77 +954,10 @@
     }
   }
 
-  /* ==========================================================================
-     Partículas / motas estelares flotantes en el fondo (30fps ligeros)
-     ========================================================================== */
-  function initParticles() {
-    if (prefersReducedMotion || cfg.effects?.particles === false) return;
-    const canvas = document.getElementById("particlesCanvas");
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-
-    let width = 0;
-    let height = 0;
-    const particles = [];
-    const COUNT = 20;
-    let lastDraw = 0;
-
-    function resize() {
-      width = canvas.width = window.innerWidth;
-      height = canvas.height = window.innerHeight;
-    }
-
-    function createParticle() {
-      return {
-        x: Math.random() * width,
-        y: Math.random() * height,
-        r: 0.7 + Math.random() * 1.4,
-        vx: (Math.random() - 0.5) * 0.28,
-        vy: -0.14 - Math.random() * 0.36,
-        alpha: 0.2 + Math.random() * 0.55,
-        phase: Math.random() * Math.PI * 2,
-      };
-    }
-
-    resize();
-    for (let i = 0; i < COUNT; i++) {
-      particles.push(createParticle());
-    }
-    window.addEventListener("resize", resize, { passive: true });
-
-    function draw(now) {
-      requestAnimationFrame(draw);
-      if (document.hidden || now - lastDraw < 32) return;
-      lastDraw = now;
-      ctx.clearRect(0, 0, width, height);
-      for (const p of particles) {
-        p.x += p.vx;
-        p.y += p.vy;
-        p.phase += 0.032;
-
-        if (p.y < -10) {
-          p.y = height + 10;
-          p.x = Math.random() * width;
-        }
-        if (p.x < -10) p.x = width + 10;
-        if (p.x > width + 10) p.x = -10;
-
-        const twinkle = p.alpha * (0.65 + 0.35 * Math.sin(p.phase));
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(245, 240, 255, ${twinkle.toFixed(3)})`;
-        ctx.fill();
-      }
-    }
-
-    requestAnimationFrame(draw);
-  }
-
   applyConfig();
   updateSpainClock();
   setInterval(updateSpainClock, 15000);
   refreshLanyardStatus();
   setInterval(refreshLanyardStatus, 45000);
-  initParticles();
   initStarCursor();
 })();

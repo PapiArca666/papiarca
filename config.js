@@ -96,29 +96,23 @@ window.PAGE_CONFIG = {
   },
 
   // Mini playlist del reproductor inferior
-  // Si añades un archivo MP3 real en audioSrc, sonará ese archivo en lugar del piano sintetizado.
   playlist: [
     {
       title: "LNMLDM",
       artist: "HADES66",
       cover: "assets/lmnld.jpg",
       audioSrc: "assets/hades1.mp3",
-      synthId: "gymnopedie",
-      fallbackDurationSeconds: 212,
     },
     {
       title: "Manhattan 2",
       artist: "HADES66",
       cover: "assets/manhattan.jpg",
       audioSrc: "assets/hades2.m4a",
-      synthId: "nocturne",
-      fallbackDurationSeconds: 272,
     },
   ],
 
   // Efectos visuales sutiles
   effects: {
-    particles: true, // Pequeñas motas/estrellas flotando en el fondo
-    cardTilt: true,  // Brillo e inclinación sutil con el ratón
+    cardTilt: true, // Brillo e inclinación sutil con el ratón
   },
 };
