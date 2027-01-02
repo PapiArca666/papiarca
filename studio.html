@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b0b0d" />
+    <meta
+      name="description"
+      content="Arca Studio — Diseño y desarrollo de páginas web personales, landing pages, portafolios y bots de Discord a medida."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Arca Studio — Webs, Portafolios & Bots a medida" />
+    <meta
+      property="og:description"
+      content="Creación de páginas web rápidas, modernas y bots de Discord personalizados. Pide tu presupuesto en minutos."
+    />
+    <meta property="og:image" content="https://papiarca.vercel.app/assets/avatar.jpg" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Arca Studio — Webs, Portafolios & Bots a medida" />
+    <meta
+      name="twitter:description"
+      content="Creación de páginas web rápidas, modernas y bots de Discord personalizados. Pide tu presupuesto en minutos."
+    />
+    <meta name="twitter:image" content="https://papiarca.vercel.app/assets/avatar.jpg" />
+    <title>Arca Studio — Webs &amp; Bots a medida</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="stylesheet" href="studio.css" />
+    <script src="studio.js" defer></script>
+  </head>
+  <body>
+    <div class="bg-grid" aria-hidden="true"></div>
+    <div class="bg-glow" aria-hidden="true"></div>
+
+    <!-- Barra superior -->
+    <header class="topbar">
+      <div class="container topbar__inner">
+        <a href="index.html" class="brand">
+          <img src="assets/avatar.jpg" alt="Arca" class="brand__avatar" />
+          <span class="brand__name">Arca Studio</span>
+        </a>
+
+        <nav class="topbar__nav" aria-label="Secciones">
+          <a href="#services" class="nav-link" data-i18n="nav.services">Servicios</a>
+          <a href="#work" class="nav-link" data-i18n="nav.work">Trabajos</a>
+          <a href="#pricing" class="nav-link" data-i18n="nav.pricing">Packs</a>
+          <a href="#faq" class="nav-link" data-i18n="nav.faq">FAQ</a>
+        </nav>
+
+        <nav class="topbar__actions" aria-label="Navegación">
+          <a href="index.html" class="nav-link" data-i18n="nav.profile">← @papiarca</a>
+
+          <div class="lang-switch" role="group" aria-label="Idioma">
+            <button type="button" class="lang-btn is-active" data-lang="es">ES</button>
+            <button type="button" class="lang-btn" data-lang="en">EN</button>
+          </div>
+
+          <a href="#order" class="btn btn--sm btn--primary" data-i18n="nav.cta">Encargar</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <!-- Hero -->
+      <section class="hero">
+        <div class="container hero__inner">
+          <div class="status-pill">
+            <span class="status-pill__dot" aria-hidden="true"></span>
+            <span data-i18n="hero.badge">Disponible para nuevos encargos</span>
+          </div>
+
+          <h1 class="hero__title" data-i18n="hero.title">
+            Webs rápidas, modernas y bots hechos a tu medida.
+          </h1>
+
+          <p class="hero__sub" data-i18n="hero.sub">
+            Diseño y desarrollo páginas personales, landing pages, portafolios y bots de Discord
+            desde cero: código limpio, sin plantillas pesadas y listos para publicar online.
+          </p>
+
+          <div class="hero__cta">
+            <a href="#order" class="btn btn--primary" data-i18n="hero.btnPrimary">
+              Pedir presupuesto
+            </a>
+            <a
+              href="https://discord.com/users/777245085803741274"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn--ghost"
+              data-i18n="hero.btnDiscord"
+            >
+              Hablar por Discord
+            </a>
+          </div>
+
+          <div class="hero__stats">
+            <div class="stat-item">
+              <span class="stat-item__val" data-i18n="stats.speedVal">&lt; 1s</span>
+              <span class="stat-item__lbl" data-i18n="stats.speedLbl">Carga optimizada</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-item__val" data-i18n="stats.customVal">100%</span>
+              <span class="stat-item__lbl" data-i18n="stats.customLbl">Diseño a medida</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-item__val" data-i18n="stats.deployVal">PC &amp; Móvil</span>
+              <span class="stat-item__lbl" data-i18n="stats.deployLbl">Diseño responsive</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Servicios -->
+      <section class="section" id="services">
+        <div class="container">
+          <div class="section__head">
+            <span class="eyebrow" data-i18n="services.eyebrow">Qué hago</span>
+            <h2 class="section__title" data-i18n="services.title">Servicios</h2>
+          </div>
+
+          <div class="services-grid">
+            <article class="card service-card">
+              <span class="service-card__num">01</span>
+              <h3 class="service-card__title" data-i18n="services.s1Title">
+                Páginas Personales / Link-in-Bio
+              </h3>
+              <p class="service-card__desc" data-i18n="services.s1Desc">
+                Tarjetas interactivas con música, redes, estado de Discord en vivo, fondo animado
+                y diseño único que no parece una plantilla genérica.
+              </p>
+            </article>
+
+            <article class="card service-card">
+              <span class="service-card__num">02</span>
+              <h3 class="service-card__title" data-i18n="services.s2Title">
+                Landing Pages y Webs de Negocio
+              </h3>
+              <p class="service-card__desc" data-i18n="services.s2Desc">
+                Páginas enfocadas a presentar tu producto, proyecto o servicio con claridad,
+                adaptadas a móvil y optimizadas para SEO básico.
+              </p>
+            </article>
+
+            <article class="card service-card">
+              <span class="service-card__num">03</span>
+              <h3 class="service-card__title" data-i18n="services.s3Title">
+                Portafolios y Diseños a Medida
+              </h3>
+              <p class="service-card__desc" data-i18n="services.s3Desc">
+                Espacios visuales cuidados para mostrar proyectos, capturas o trabajos con
+                transiciones fluidas y código fácil de mantener.
+              </p>
+            </article>
+
+            <article class="card service-card">
+              <span class="service-card__num">04</span>
+              <h3 class="service-card__title" data-i18n="services.s4Title">
+                Bots de Discord, Scripts &amp; Soporte Tech
+              </h3>
+              <p class="service-card__desc" data-i18n="services.s4Desc">
+                Bots personalizados con comandos slash, tickets, moderación o automatizaciones,
+                además de asesoría en hardware, PC building y redes.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Mini portafolio -->
+      <section class="section" id="work">
+        <div class="container">
+          <div class="section__head">
+            <span class="eyebrow" data-i18n="work.eyebrow">Ejemplos reales</span>
+            <h2 class="section__title" data-i18n="work.title">Trabajos recientes</h2>
+          </div>
+
+          <div class="work-grid">
+            <a href="index.html" class="card work-card reveal">
+              <div class="work-preview work-preview--bio" aria-hidden="true">
+                <div class="wp-bio__dot"></div>
+                <div class="wp-bio__line wp-bio__line--short"></div>
+                <div class="wp-bio__pill"></div>
+                <div class="wp-bio__pill"></div>
+              </div>
+              <div class="work-card__top">
+                <span class="work-card__tag" data-i18n="work.w1Tag">Link-in-Bio</span>
+                <span class="work-card__ext">→</span>
+              </div>
+              <h3 class="work-card__title">@papiarca</h3>
+              <p class="work-card__desc" data-i18n="work.w1Desc">
+                Página personal con estilo glassmorphism, vídeo de fondo, reproductor de música y estado de Discord en vivo.
+              </p>
+            </a>
+
+            <a href="#services" class="card work-card reveal">
+              <div class="work-preview work-preview--studio" aria-hidden="true">
+                <div class="wp-st__bar">
+                  <span></span><span></span><span></span>
+                </div>
+                <div class="wp-st__hero"></div>
+                <div class="wp-st__grid">
+                  <div></div><div></div><div></div>
+                </div>
+              </div>
+              <div class="work-card__top">
+                <span class="work-card__tag" data-i18n="work.w2Tag">Landing Page</span>
+                <span class="work-card__ext">↓</span>
+              </div>
+              <h3 class="work-card__title">Arca Studio</h3>
+              <p class="work-card__desc" data-i18n="work.w2Desc">
+                Web de servicios bilingüe (ES/EN) con selector de packs, preguntas frecuentes y generador de pedido para Discord.
+              </p>
+            </a>
+
+            <a
+              href="https://github.com/PapiArca666"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="card work-card reveal"
+            >
+              <div class="work-preview work-preview--code" aria-hidden="true">
+                <div class="wp-cd__row wp-cd__row--1"></div>
+                <div class="wp-cd__row wp-cd__row--2"></div>
+                <div class="wp-cd__row wp-cd__row--3"></div>
+                <div class="wp-cd__row wp-cd__row--4"></div>
+              </div>
+              <div class="work-card__top">
+                <span class="work-card__tag" data-i18n="work.w3Tag">Código &amp; Repos</span>
+                <span class="work-card__ext">↗</span>
+              </div>
+              <h3 class="work-card__title">GitHub · PapiArca666</h3>
+              <p class="work-card__desc" data-i18n="work.w3Desc">
+                Proyectos públicos, scripts, experimentos web y herramientas propias disponibles en mi perfil de GitHub.
+              </p>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Packs orientativos -->
+      <section class="section" id="pricing">
+        <div class="container">
+          <div class="section__head">
+            <span class="eyebrow" data-i18n="pricing.eyebrow">Tarifas claras</span>
+            <h2 class="section__title" data-i18n="pricing.title">Packs orientativos</h2>
+          </div>
+
+          <div class="pricing-grid">
+            <article class="card price-card">
+              <div class="price-card__head">
+                <h3 class="price-card__name" data-i18n="pricing.p1Name">Starter</h3>
+                <span class="price-card__price" data-i18n="pricing.p1Price">Desde 15 €</span>
+              </div>
+              <span class="price-card__eta" data-i18n="pricing.p1Eta">Entrega orientativa: 2–4 días</span>
+              <p class="price-card__desc" data-i18n="pricing.p1Desc">
+                Ideal para una página personal o Link-in-Bio limpia y lista para compartir.
+              </p>
+              <ul class="price-card__list">
+                <li data-i18n="pricing.p1F1">Diseño responsive móvil y PC</li>
+                <li data-i18n="pricing.p1F2">Enlaces, bio, música o fondo</li>
+                <li data-i18n="pricing.p1F3">Código fuente listo para subir</li>
+              </ul>
+              <button
+                type="button"
+                class="btn btn--ghost btn--full pick-pack-btn"
+                data-pack="starter"
+                data-i18n="pricing.choose"
+              >
+                Elegir este pack
+              </button>
+            </article>
+
+            <article class="card price-card price-card--featured">
+              <div class="price-card__badge" data-i18n="pricing.popular">Más pedido</div>
+              <div class="price-card__head">
+                <h3 class="price-card__name" data-i18n="pricing.p2Name">Pro Web</h3>
+                <span class="price-card__price" data-i18n="pricing.p2Price">Desde 35 €</span>
+              </div>
+              <span class="price-card__eta" data-i18n="pricing.p2Eta">Entrega orientativa: 5–10 días</span>
+              <p class="price-card__desc" data-i18n="pricing.p2Desc">
+                Para landing pages, portafolios o webs de proyecto con varias secciones a medida.
+              </p>
+              <ul class="price-card__list">
+                <li data-i18n="pricing.p2F1">Secciones completas a medida</li>
+                <li data-i18n="pricing.p2F2">Animaciones ligeras + Open Graph</li>
+                <li data-i18n="pricing.p2F3">Formulario o integraciones API</li>
+              </ul>
+              <button
+                type="button"
+                class="btn btn--primary btn--full pick-pack-btn"
+                data-pack="pro"
+                data-i18n="pricing.choose"
+              >
+                Elegir este pack
+              </button>
+            </article>
+
+            <article class="card price-card">
+              <div class="price-card__head">
+                <h3 class="price-card__name" data-i18n="pricing.p3Name">Bot / Custom</h3>
+                <span class="price-card__price" data-i18n="pricing.p3Price">A medida</span>
+              </div>
+              <span class="price-card__eta" data-i18n="pricing.p3Eta">Entrega orientativa: según alcance</span>
+              <p class="price-card__desc" data-i18n="pricing.p3Desc">
+                Bots de Discord, automatizaciones, scripts o soporte técnico y montaje PC.
+              </p>
+              <ul class="price-card__list">
+                <li data-i18n="pricing.p3F1">Comandos slash y funciones propias</li>
+                <li data-i18n="pricing.p3F2">Código limpio documentado</li>
+                <li data-i18n="pricing.p3F3">Soporte y ajustes incluidos</li>
+              </ul>
+              <button
+                type="button"
+                class="btn btn--ghost btn--full pick-pack-btn"
+                data-pack="bot"
+                data-i18n="pricing.choose"
+              >
+                Elegir este pack
+              </button>
+            </article>
+          </div>
+
+          <div class="addons-box reveal">
+            <span class="addons-box__title" data-i18n="addons.title">Extras opcionales</span>
+            <div class="addons-grid">
+              <div class="addon-chip">
+                <span data-i18n="addons.a1">Configuración dominio / hosting</span>
+                <strong data-i18n="addons.a1Price">+10 €</strong>
+              </div>
+              <div class="addon-chip">
+                <span data-i18n="addons.a2">Sección o página extra</span>
+                <strong data-i18n="addons.a2Price">+10 €</strong>
+              </div>
+              <div class="addon-chip">
+                <span data-i18n="addons.a3">Entrega urgente (24–48 h)</span>
+                <strong data-i18n="addons.a3Price">+15 €</strong>
+              </div>
+              <div class="addon-chip">
+                <span data-i18n="addons.a4">Mantenimiento mensual</span>
+                <strong data-i18n="addons.a4Price">A consultar</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="pricing-meta">
+            <p class="pricing-note" data-i18n="pricing.note">
+              * Dominio propio, hosting de pago y mantenimiento mensual se presupuestan aparte.
+            </p>
+            <div class="pay-methods">
+              <span class="pay-methods__label" data-i18n="pricing.payLabel">Pagos aceptados:</span>
+              <span class="pay-pill">Bizum</span>
+              <span class="pay-pill">PayPal</span>
+              <span class="pay-pill" data-i18n="pricing.payBank">Transferencia</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Cómo funciona -->
+      <section class="section">
+        <div class="container">
+          <div class="steps-row">
+            <div class="card step-card">
+              <span class="step-card__num">1</span>
+              <h3 class="step-card__title" data-i18n="process.st1Title">Me cuentas tu idea</h3>
+              <p class="step-card__desc" data-i18n="process.st1Desc">
+                Rellenas el formulario de abajo o me escribes por Discord con lo que necesitas.
+              </p>
+            </div>
+            <div class="card step-card">
+              <span class="step-card__num">2</span>
+              <h3 class="step-card__title" data-i18n="process.st2Title">Ves avances en vivo</h3>
+              <p class="step-card__desc" data-i18n="process.st2Desc">
+                Te paso enlace de prueba mientras lo construyo para pulir colores, textos y detalles.
+              </p>
+            </div>
+            <div class="card step-card">
+              <span class="step-card__num">3</span>
+              <h3 class="step-card__title" data-i18n="process.st3Title">Entrega y subida</h3>
+              <p class="step-card__desc" data-i18n="process.st3Desc">
+                Te entrego el código completo listo para usar y te guío si necesitas publicarla.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Preguntas frecuentes -->
+      <section class="section" id="faq">
+        <div class="container">
+          <div class="section__head">
+            <span class="eyebrow" data-i18n="faq.eyebrow">Dudas rápidas</span>
+            <h2 class="section__title" data-i18n="faq.title">Preguntas frecuentes</h2>
+          </div>
+
+          <div class="faq-list">
+            <details class="card faq-item">
+              <summary class="faq-item__q" data-i18n="faq.q1">
+                ¿El dominio o el hosting van incluidos?
+              </summary>
+              <p class="faq-item__a" data-i18n="faq.a1">
+                No. El precio incluye el diseño y el código fuente listo para subir. Si necesitas ayuda con dominio propio o hosting, te guío o lo configuramos aparte.
+              </p>
+            </details>
+
+            <details class="card faq-item">
+              <summary class="faq-item__q" data-i18n="faq.q2">
+                ¿Cuántas revisiones incluye cada encargo?
+              </summary>
+              <p class="faq-item__a" data-i18n="faq.a2">
+                Incluye 2 rondas de ajustes (colores, textos, distribución y detalles) antes de la entrega final para que quede tal como lo quieres.
+              </p>
+            </details>
+
+            <details class="card faq-item">
+              <summary class="faq-item__q" data-i18n="faq.q3">
+                ¿Cómo funciona el pago?
+              </summary>
+              <p class="faq-item__a" data-i18n="faq.a3">
+                Normalmente 50% al confirmar el encargo y 50% antes de la entrega final, una vez que hayas visto la vista previa y dado el visto bueno.
+              </p>
+            </details>
+
+            <details class="card faq-item">
+              <summary class="faq-item__q" data-i18n="faq.q4">
+                ¿Cuánto tarda en estar listo?
+              </summary>
+              <p class="faq-item__a" data-i18n="faq.a4">
+                Una página Starter suele estar en 2–4 días, una Pro Web en 5–10 días y los bots o proyectos a medida dependen de las funciones que necesites.
+              </p>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <!-- Formulario de encargo conectado a Discord -->
+      <section class="section" id="order">
+        <div class="container">
+          <div class="card order-box">
+            <div class="order-box__info">
+              <span class="eyebrow" data-i18n="order.eyebrow">Contacto directo</span>
+              <h2 class="section__title" data-i18n="order.title">Pide tu presupuesto</h2>
+              <p class="order-box__desc" data-i18n="order.desc">
+                Completa los datos: generaré un resumen listo para copiar con un clic y abrir
+                mi Discord para enviármelo sin perder tiempo.
+              </p>
+
+              <div class="direct-box">
+                <span class="direct-box__label" data-i18n="order.directLabel">¿Prefieres ir directo?</span>
+                <div class="direct-actions">
+                  <button
+                    type="button"
+                    class="btn btn--ghost"
+                    id="copyDiscordUserBtn"
+                    data-discord-user="hate.0_0"
+                  >
+                    <span data-i18n="order.copyUser">Discord:</span>
+                    <span class="discord-tag">hate.0_0</span>
+                  </button>
+                  <a
+                    href="https://discord.com/users/777245085803741274"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="btn btn--ghost"
+                    data-i18n="order.directBtn"
+                  >
+                    Abrir perfil de Discord ↗
+                  </a>
+                  <button
+                    type="button"
+                    class="btn btn--ghost"
+                    id="copyEmailBtn"
+                    data-email="akram.orch@gmail.com"
+                  >
+                    <span data-i18n="order.copyEmail">Email:</span>
+                    <span class="discord-tag">akram.orch@gmail.com</span>
+                  </button>
+                  <a
+                    href="mailto:akram.orch@gmail.com?subject=Presupuesto%20Arca%20Studio"
+                    class="btn btn--ghost"
+                    data-i18n="order.emailBtn"
+                  >
+                    Escribir por Email ↗
+                  </a>
+                  <a
+                    href="https://instagram.com/usserff00"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="btn btn--ghost"
+                  >
+                    <span data-i18n="order.igBtn">Instagram:</span>
+                    <span class="discord-tag">@usserff00</span>
+                    <span>↗</span>
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <form class="order-form" id="orderForm">
+              <label class="field">
+                <span class="field__label" data-i18n="form.nameLabel">Tu nombre o usuario de Discord</span>
+                <input
+                  type="text"
+                  id="clientName"
+                  required
+                  placeholder="ej. Alex (@alexdev)"
+                  data-i18n-placeholder="form.namePh"
+                />
+              </label>
+
+              <div class="field-row">
+                <label class="field">
+                  <span class="field__label" data-i18n="form.serviceLabel">Servicio / Pack</span>
+                  <select id="serviceSelect">
+                    <option value="starter" data-i18n="form.optStarter">
+                      Página Personal / Link-in-Bio (Starter)
+                    </option>
+                    <option value="pro" data-i18n="form.optPro">
+                      Landing Page / Portafolio a medida (Pro Web)
+                    </option>
+                    <option value="bot" data-i18n="form.optBot">
+                      Bot de Discord / Automatización / Tech
+                    </option>
+                    <option value="other" data-i18n="form.optOther">Otro proyecto a medida</option>
+                  </select>
+                </label>
+
+                <label class="field">
+                  <span class="field__label" data-i18n="form.budgetLabel">Presupuesto aprox.</span>
+                  <input
+                    type="text"
+                    id="budgetInput"
+                    placeholder="ej. 20€ - 50€"
+                    data-i18n-placeholder="form.budgetPh"
+                  />
+                </label>
+              </div>
+
+              <label class="field">
+                <span class="field__label" data-i18n="form.detailsLabel">Cuéntame qué necesitas</span>
+                <textarea
+                  id="detailsInput"
+                  rows="4"
+                  required
+                  placeholder="Colores, referencias, secciones o funciones que te gustaría tener..."
+                  data-i18n-placeholder="form.detailsPh"
+                ></textarea>
+              </label>
+
+              <button type="submit" class="btn btn--primary btn--full" data-i18n="form.submit">
+                Preparar y copiar pedido para Discord
+              </button>
+
+              <!-- Resultado generado -->
+              <div class="order-result is-hidden" id="orderResult">
+                <div class="order-result__head">
+                  <span data-i18n="form.readyTitle">✓ Mensaje copiado al portapapeles</span>
+                  <button
+                    type="button"
+                    class="copy-again-btn"
+                    id="copyAgainBtn"
+                    data-i18n="form.copyAgain"
+                  >
+                    Copiar otra vez
+                  </button>
+                </div>
+                <pre class="order-result__preview" id="orderPreview"></pre>
+                <div class="result-actions">
+                  <a
+                    href="https://discord.com/users/777245085803741274"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="btn btn--primary"
+                    data-i18n="form.openDiscord"
+                  >
+                    Ir a Discord y pegar mensaje ↗
+                  </a>
+                  <a
+                    href="mailto:akram.orch@gmail.com"
+                    id="sendEmailOrderLink"
+                    class="btn btn--ghost"
+                    data-i18n="form.sendEmail"
+                  >
+                    Enviar por Email ↗
+                  </a>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="container footer__inner">
+        <span>Arca Studio · <span data-i18n="footer.by">por</span> <a href="index.html">@papiarca</a></span>
+        <div class="footer__links">
+          <a href="https://instagram.com/usserff00" target="_blank" rel="noopener noreferrer">Instagram</a>
+          <a href="mailto:akram.orch@gmail.com">Email</a>
+          <a href="https://github.com/PapiArca666" target="_blank" rel="noopener noreferrer">GitHub</a>
+        </div>
+      </div>
+    </footer>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>

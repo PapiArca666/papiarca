@@ -19,6 +19,8 @@
       '<svg class="link-btn__icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>',
     cpu:
       '<svg class="link-btn__icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9 3v2H7a2 2 0 0 0-2 2v2H3v2h2v2H3v2h2v2a2 2 0 0 0 2 2h2v2h2v-2h2v2h2v-2h2a2 2 0 0 0 2-2v-2h2v-2h-2v-2h2V9h-2V7a2 2 0 0 0-2-2h-2V3h-2v2h-2V3H9m-2 4h10v10H7V7m2 2v6h6V9H9z"/></svg>',
+    code:
+      '<svg class="link-btn__icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8.7 15.9L4.8 12l3.9-3.9a.996.996 0 1 0-1.41-1.41L2.7 11.29a.996.996 0 0 0 0 1.41l4.59 4.59c.39.39 1.02.39 1.41 0c.39-.38.39-1.02 0-1.4zm6.6 0l3.9-3.9l-3.9-3.9a.996.996 0 1 1 1.41-1.41l4.59 4.59c.39.39.39 1.02 0 1.41l-4.59 4.59a.996.996 0 1 1-1.41-1.41z"/></svg>',
     link:
       '<svg class="link-btn__icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"/></svg>',
     arrow:
@@ -341,13 +343,17 @@
 
       if (item.type === "link") {
         const a = document.createElement("a");
+        const href = item.url || "#";
+        const isExternal = /^https?:\/\//i.test(href);
         a.className = "link-btn";
-        a.href = item.url || "#";
-        a.target = "_blank";
-        a.rel = "noopener noreferrer";
+        a.href = href;
+        if (isExternal) {
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+        }
         a.innerHTML = `
           <span class="link-btn__content">${iconHtml}<span>${escapeHtml(item.label)}</span></span>
-          <span class="link-btn__trail">${ICONS.arrow}</span>
+          <span class="link-btn__trail">${isExternal ? ICONS.arrow : ICONS.chevron}</span>
         `;
         el = a;
       } else {

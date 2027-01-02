@@ -29,6 +29,12 @@ window.PAGE_CONFIG = {
   links: [
     {
       type: "link",
+      label: "Arca Studio",
+      url: "studio.html",
+      icon: "code",
+    },
+    {
+      type: "link",
       label: "GitHub",
       url: "https://github.com/PapiArca666",
       icon: "github",
