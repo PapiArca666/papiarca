@@ -485,6 +485,16 @@
   audioEl.addEventListener("timeupdate", () => {
     updateSliderUI(audioEl.currentTime, audioEl.duration || 0);
   });
+  audioEl.addEventListener("play", () => {
+    setPlayingState(true);
+  });
+  audioEl.addEventListener("pause", () => {
+    setPlayingState(false);
+  });
+  window.addEventListener("pageshow", () => {
+    setPlayingState(!audioEl.paused && !audioEl.ended);
+    updateSliderUI(audioEl.currentTime || 0, audioEl.duration || 0);
+  });
   audioEl.addEventListener("ended", () => {
     if (playlist.length > 1) {
       loadTrack(currentTrackIndex + 1, true);
