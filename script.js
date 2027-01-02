@@ -458,6 +458,22 @@
   let volume = 0.65;
   let lastNonZeroVolume = 0.65;
 
+  const AUDIO_PREFS_KEY = "papiarca_audio_prefs";
+  try {
+    const savedPrefs = JSON.parse(localStorage.getItem(AUDIO_PREFS_KEY) || "null");
+    if (savedPrefs && typeof savedPrefs === "object") {
+      if (typeof savedPrefs.volume === "number" && savedPrefs.volume >= 0 && savedPrefs.volume <= 1) {
+        volume = savedPrefs.volume;
+        if (volume > 0) lastNonZeroVolume = volume;
+      }
+      if (typeof savedPrefs.isMuted === "boolean") {
+        isMuted = savedPrefs.isMuted;
+      }
+    }
+  } catch {
+    // Ignorar si localStorage no está disponible
+  }
+
   function formatTime(sec) {
     if (!Number.isFinite(sec) || sec < 0) return "0:00";
     const s = Math.floor(sec);
@@ -582,6 +598,12 @@
 
     audioEl.muted = isMuted || volume === 0;
     audioEl.volume = volume;
+
+    try {
+      localStorage.setItem(AUDIO_PREFS_KEY, JSON.stringify({ volume, isMuted }));
+    } catch {
+      // Ignorar si localStorage no está disponible
+    }
   }
 
   applyVolumeUI();
