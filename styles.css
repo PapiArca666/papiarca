@@ -1098,6 +1098,20 @@ body {
   gap: 6px;
 }
 
+.specs-grid > * {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.specs-grid .info-card__val,
+.specs-grid .about-chip__value {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .projects-list {
   display: flex;
   flex-direction: column;
